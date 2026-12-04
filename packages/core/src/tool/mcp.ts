@@ -65,7 +65,12 @@ export const layer = Layer.effect(
                   // MCP only defines idempotentHint for tools that write; a read-only tool is safe to repeat too.
                   codemode:
                     codemode !== false && tool.pinned?.includes(tool.name)
-                      ? { ...(typeof codemode === "object" ? codemode : {}), pinned: true }
+                      ? {
+                          ...(typeof codemode === "object" ? codemode : {}),
+                          pinned: true,
+                          // local-ai: pinned MCP listings show only the first sentence; full descriptions repeat boilerplate the server instructions already cover.
+                          description: (tool.description ?? "").split(/(?<=\.) |\n/)[0].trim(),
+                        }
                       : codemode,
                 },
                 description: tool.description ?? "",

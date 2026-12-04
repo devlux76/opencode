@@ -1,6 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "omlx/Qwen3.5-9B-MLX-4bit",
+  "permissions": [
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "write", "resource": "*", "effect": "deny" }
+  ],
   "mcp": {
     "servers": {
       "zhao": {
@@ -9,7 +14,8 @@
         "timeout": {
           "startup": 120000,
           "catalog": 60000
-        }
+        },
+        "pinned": ["search", "outline", "inspect", "replace_body", "insert_adjacent", "create_file", "text_edit", "diagnostics"]
       }
     }
   },
