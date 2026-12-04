@@ -1,0 +1,230 @@
+{
+  "label": "baseline-hello",
+  "model": "Qwen3.5-9B-MLX-4bit",
+  "total": 16406,
+  "toolsTotal": 2056,
+  "pieces": [
+    {
+      "label": "system[0] › You are an AI agent running in OpenCode, a coding agent harn",
+      "chars": 138,
+      "tokens": 29
+    },
+    {
+      "label": "system[0] › # Harness",
+      "chars": 495,
+      "tokens": 100
+    },
+    {
+      "label": "system[0] › # Communication",
+      "chars": 140,
+      "tokens": 29
+    },
+    {
+      "label": "system[0] › # Working in codebases",
+      "chars": 234,
+      "tokens": 46
+    },
+    {
+      "label": "system[0] › # Your Model",
+      "chars": 92,
+      "tokens": 47
+    },
+    {
+      "label": "system[0] › # Code Mode",
+      "chars": 948,
+      "tokens": 257
+    },
+    {
+      "label": "system[0] › ## Code Mode tools (call only inside `execute`)",
+      "chars": 7155,
+      "tokens": 1797
+    },
+    {
+      "label": "system[0] › ## agent(), agent.start() and llm() in Code Mode",
+      "chars": 1966,
+      "tokens": 463
+    },
+    {
+      "label": "system[0] › <mcp_instructions>",
+      "chars": 1153,
+      "tokens": 268
+    },
+    {
+      "label": "system[0] › <available_references>",
+      "chars": 2391,
+      "tokens": 554
+    },
+    {
+      "label": "system[0] › <available_skills>",
+      "chars": 6396,
+      "tokens": 1598
+    },
+    {
+      "label": "system[0] › # CLI and TUI development guide",
+      "chars": 968,
+      "tokens": 224
+    },
+    {
+      "label": "system[0] › ## Live TUI Testing",
+      "chars": 746,
+      "tokens": 166
+    },
+    {
+      "label": "system[0] › ## Live Desktop Diagnostics",
+      "chars": 557,
+      "tokens": 109
+    },
+    {
+      "label": "system[0] › ## TUI Stories",
+      "chars": 689,
+      "tokens": 150
+    },
+    {
+      "label": "system[0] › ## TUI Theme Tokens",
+      "chars": 862,
+      "tokens": 180
+    },
+    {
+      "label": "system[0] › ## Branch Names",
+      "chars": 219,
+      "tokens": 58
+    },
+    {
+      "label": "system[0] › ## Commits and PR Titles",
+      "chars": 584,
+      "tokens": 154
+    },
+    {
+      "label": "system[0] › ## Pull Requests",
+      "chars": 877,
+      "tokens": 222
+    },
+    {
+      "label": "system[0] › ## Style Guide",
+      "chars": 7553,
+      "tokens": 1742
+    },
+    {
+      "label": "system[0] › ## Testing",
+      "chars": 624,
+      "tokens": 158
+    },
+    {
+      "label": "system[0] › ## Checks",
+      "chars": 1355,
+      "tokens": 356
+    },
+    {
+      "label": "system[0] › ## Plugin Loading",
+      "chars": 1244,
+      "tokens": 279
+    },
+    {
+      "label": "system[0] › ## Session Core",
+      "chars": 4324,
+      "tokens": 853
+    },
+    {
+      "label": "system[0] › ## Live TUI Testing",
+      "chars": 746,
+      "tokens": 166
+    },
+    {
+      "label": "system[0] › ## Live Desktop Diagnostics",
+      "chars": 557,
+      "tokens": 109
+    },
+    {
+      "label": "system[0] › ## TUI Stories",
+      "chars": 689,
+      "tokens": 150
+    },
+    {
+      "label": "system[0] › ## TUI Theme Tokens",
+      "chars": 862,
+      "tokens": 180
+    },
+    {
+      "label": "system[0] › ## Branch Names",
+      "chars": 219,
+      "tokens": 58
+    },
+    {
+      "label": "system[0] › ## Commits and PR Titles",
+      "chars": 584,
+      "tokens": 154
+    },
+    {
+      "label": "system[0] › ## Pull Requests",
+      "chars": 877,
+      "tokens": 222
+    },
+    {
+      "label": "system[0] › ## Style Guide",
+      "chars": 7553,
+      "tokens": 1742
+    },
+    {
+      "label": "system[0] › ## Testing",
+      "chars": 624,
+      "tokens": 158
+    },
+    {
+      "label": "system[0] › ## Checks",
+      "chars": 1355,
+      "tokens": 356
+    },
+    {
+      "label": "system[0] › ## Plugin Loading",
+      "chars": 1244,
+      "tokens": 279
+    },
+    {
+      "label": "system[0] › ## Session Core",
+      "chars": 3720,
+      "tokens": 723
+    },
+    {
+      "label": "system[0] › <env>",
+      "chars": 705,
+      "tokens": 191
+    },
+    {
+      "label": "user[1] › hello",
+      "chars": 5,
+      "tokens": 1
+    },
+    {
+      "label": "tool › cancel",
+      "chars": 473,
+      "tokens": 103
+    },
+    {
+      "label": "tool › question",
+      "chars": 1459,
+      "tokens": 306
+    },
+    {
+      "label": "tool › skill",
+      "chars": 507,
+      "tokens": 98
+    },
+    {
+      "label": "tool › subagent",
+      "chars": 2717,
+      "tokens": 571
+    },
+    {
+      "label": "tool › execute",
+      "chars": 2715,
+      "tokens": 605
+    }
+  ],
+  "request": {
+    "max_completion_tokens": 4096,
+    "enable_thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  }
+}

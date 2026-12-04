@@ -13,14 +13,19 @@ mechanism below keys off the *model record* (provider + `limit.context`), never 
 id. Zhao is the agent's primary code tool. It is reached through Code Mode's catalog, so its 19
 tools cost one namespace line instead of 19 JSON schemas.
 
-The hard limit is memory, not quality: 16 GB machine; KV cache past ~32k tokens has aborted oMLX
-and once took the whole machine down. **Every context-window change is a crash guard.**
+The binding limit is memory (16 GB machine, KV cache grows with context). ✱The 2026-12-04 system
+crash was caused by the user benchmarking another model **while** opencode was loading and
+probing Qwen, i.e. two models at once. It is not evidence that oMLX itself is fragile. Rule: no
+live chat probes while the user is benchmarking. The context cap below is accuracy plumbing
+(oMLX advertises architectural maxima), not a crash guard.
 
 ## 1. Safety rules (orchestrator and every worker)
 
 - Never call `/v1/chat/completions`, `/v1/responses` or `/v1/messages` on oMLX. Those load models and
   allocate KV. Measurement uses **`POST /v1/tokenize`**, which takes `messages` + `tools` +
   `chat_template_kwargs` and applies the real chat template. It is exact and allocates no KV.
+  ✱ It does make oMLX **load the model weights** (observed: `loaded_count` 0→1, 6.2 GB for
+  Qwen3.5-9B 4-bit). That is safe (63% memory free afterwards), but keep it to one model.
 - Capturing a real request uses a **capture stub**, a fake OpenAI-compatible server that records the
   body and returns a canned reply. opencode is pointed at the stub, never at oMLX, for capture runs.
 - Live model runs (old Phase 6) are **blocked on the user**, who must first cap
@@ -120,12 +125,43 @@ The orchestrator runs typecheck/tests between waves, so workers stay inside Zhao
 - **C4 trims driven by the A3 table**: whatever dominates (likely MCP server instructions, skills or
   pinned listings) gets a small-window variant. Each trim is re-measured, and BUDGET.md is updated.
 
+- **C5 rolling LFM compaction (user idea)**. opencode already has (a) **incremental** summaries
+  (`flattenAndDropOldest` leads with the previous summary, and `buildPrompt` asks only for updated
+  sections), (b) **background precompute** (`precompute` forks `summarize` once the prompt reaches
+  `ceiling − PRECOMPUTE_LEAD`, and `usePrecomputed` swaps it in), and (c) a configurable summarizer
+  (`selectModel` uses the hidden `compaction` agent's model, falling back to the session model).
+  Plan: config `agents.compaction.model = omlx/LFM3-1.7B-MLX-4bit` with its own
+  `limit.context 131072`, plus `compaction.background: true`. Code: `PRECOMPUTE_LEAD` is a fixed 60k,
+  so in a 32k window precompute fires from turn 1. Scale it with the window (e.g.
+  `min(60_000, floor(window * 0.35))`), and keep 200k windows unchanged.
+
+### Baseline (2026-12-04, stub capture, "hello", cwd = packages/cli)
+
+16,406 tokens total (`local-ai/budget/baseline-hello.json`). Tools: `cancel, question, skill,
+subagent, execute`, 2,056 tokens including the chat-template tool scaffolding. The largest pieces:
+Code Mode tools listing 1,797; `<available_skills>` 1,598; `<mcp_instructions>` 268; `# Code Mode`
+257; `<env>` 191; tool `question` 306, `execute` 605, `subagent` 571. **AGENTS.md was injected
+twice** (≈8k tokens): the repo's own instructions were discovered from both this worktree and the
+main checkout above it. That is project content, so the neutral-directory baseline is the real
+harness figure (`OPENCODE_RUN_DIR`).
+
 ### Wave D — verification and hand-off
 
 - typecheck (`bun typecheck` in `packages/core`) and focused `bun test`, run by the orchestrator.
 - Re-capture through the stub: the first-request prompt must be ≤ 8k tokens, measured. The request
   must carry `max_tokens ≤ 4096` and thinking disabled.
 - Commit per wave on this branch.
+
+### Context capacity is expected to change (user note, 2026-12-04)
+
+The user will run a "how much context can we handle" tool next. oMLX will then report the
+*supported* context as `max_model_len`, and config work on oMLX may raise it. Therefore:
+- The provider cap is tunable: `OPENCODE_OMLX_CONTEXT_CAP` (default 32768; `0` = trust oMLX's
+  `max_model_len`). It exists only because oMLX currently advertises architectural maxima.
+- `local-ai/config` sets per-model `limit.output` only, **not** `limit.context`, so discovery stays
+  authoritative.
+- Everything in Wave C keys off the resolved window, so a bigger window automatically relaxes the
+  small-model behaviour back toward stock.
 
 ### Blocked on user (documented, not done)
 

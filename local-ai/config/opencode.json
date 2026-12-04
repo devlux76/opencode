@@ -1,0 +1,48 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "omlx/Qwen3.5-9B-MLX-4bit",
+  "mcp": {
+    "servers": {
+      "zhao": {
+        "type": "remote",
+        "url": "http://127.0.0.1:8765/mcp",
+        "timeout": {
+          "startup": 120000,
+          "catalog": 60000
+        }
+      }
+    }
+  },
+  "providers": {
+    "omlx": {
+      "models": {
+        "Qwen3.5-9B-MLX-4bit": {
+          "limit": { "output": 4096 },
+          "body": {
+            "enable_thinking": false,
+            "chat_template_kwargs": { "enable_thinking": false }
+          }
+        },
+        "Ternary-Bonsai-2.5-27B-mlx-2bit": {
+          "limit": { "output": 4096 },
+          "body": {
+            "enable_thinking": false,
+            "chat_template_kwargs": { "enable_thinking": false }
+          }
+        },
+        "gemma-4-12B-it-oQ4e-mtp": {
+          "limit": { "output": 2048 },
+          "body": {
+            "enable_thinking": false,
+            "chat_template_kwargs": { "enable_thinking": false }
+          }
+        }
+      }
+    }
+  },
+  "compaction": {
+    "auto": true,
+    "keep": { "tokens": 4000 },
+    "buffer": "15%"
+  }
+}
