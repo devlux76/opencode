@@ -34,6 +34,9 @@ export class LocalConfig extends Schema.Class<LocalConfig>("Mcp.LocalConfig")({
   codemode: Schema.Boolean.pipe(optional).annotate({
     description: "Expose this server's tools through Code Mode. Defaults to true.",
   }),
+  pinned: Schema.Array(Schema.String).pipe(optional).annotate({
+    description: "local-ai: list of this server's tool names to show with full signatures in the Code Mode catalog.",
+  }),
   timeout: TimeoutConfig.pipe(optional),
   protocol: Protocol.pipe(optional),
   pool: Schema.Boolean.pipe(optional).annotate({
@@ -62,6 +65,9 @@ export class RemoteConfig extends Schema.Class<RemoteConfig>("Mcp.RemoteConfig")
   disabled: Schema.Boolean.pipe(optional),
   codemode: Schema.Boolean.pipe(optional).annotate({
     description: "Expose this server's tools through Code Mode. Defaults to true.",
+  }),
+  pinned: Schema.Array(Schema.String).pipe(optional).annotate({
+    description: "local-ai: list of this server's tool names to show with full signatures in the Code Mode catalog.",
   }),
   timeout: TimeoutConfig.pipe(optional),
   protocol: Protocol.pipe(optional),

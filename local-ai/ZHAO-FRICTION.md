@@ -38,6 +38,13 @@ audited by `local-ai/zhao-audit.py report <subagents-dir>`. Each failure is clas
 ZHAO-GAP fallback. Once a worker had grep open it kept using it, including for function bodies
 Zhao serves well. Workers that met no gap stayed at 0 failures.
 
+**Environment factor: auto-mode guidance leaks into workers.** The orchestrating session runs
+in Claude Code "auto mode", whose system guidance ("you can do much of your work through the Bash
+tool: read files with cat/sed, search with grep…") reaches Haiku workers in their first ToolSearch
+result. Several workers quoted it unprompted. It directly competes with Zhao-first instructions and
+likely feeds the MODEL-CHOICE failures. For a cleaner Zhao measurement, run workers outside auto
+mode, or use a dedicated agent definition whose tool list excludes Bash/Read.
+
 ## Instruction changes
 
 1. Workers are told to pass `root=<worktree>` on **every** Zhao call (workaround for G1).

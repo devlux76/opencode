@@ -12,6 +12,7 @@ import PROMPT_ASTRA from "./system-prompt/gpt-astra.txt"
 import PROMPT_META from "./system-prompt/meta.txt"
 import PROMPT_TRINITY from "./system-prompt/trinity.txt"
 import PROMPT_ANTHROPIC from "./system-prompt/anthropic.txt"
+import PROMPT_SMALL from "./system-prompt/small.txt"
 
 const GPT_6_2 = [
   "gpt-6.2",
@@ -50,7 +51,12 @@ export const MetaPlugin = make(
   "append",
 )
 
-export const Plugins = [OpenAIPlugin, AnthropicPlugin, ArceePlugin, MetaPlugin] as const
+// local-ai: matched on window size, not model id, so any small local model gets it.
+export const SmallPlugin = make("opencode.prompt.small", (model) =>
+  model.limit.context > 0 && model.limit.context <= 65_536 ? PROMPT_SMALL : undefined,
+)
+
+export const Plugins = [OpenAIPlugin, AnthropicPlugin, ArceePlugin, MetaPlugin, SmallPlugin] as const
 
 const models = new WeakMap<SessionHooks["context"], Model.Info>()
 

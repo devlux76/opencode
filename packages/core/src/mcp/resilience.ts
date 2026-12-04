@@ -71,6 +71,7 @@ export const savedKey = (input: {
             codemode: input.config.codemode !== false,
             // Transport and enablement settings do not change which tools a server lists.
             timeout: null,
+            pinned: null,
             protocol: null,
             oauth: null,
             disabled: null,
@@ -87,6 +88,7 @@ export const savedKey = (input: {
             disabled: null,
             pool: null,
             codemode: null,
+            pinned: null,
           } satisfies Record<keyof Mcp.LocalConfig | "workspaceID", Schema.Json>),
     ),
   )
