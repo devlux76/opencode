@@ -85,6 +85,20 @@ The first request grew to 5,599 tokens (+284 for `zhao.md`); `budget/after-confi
 - **C/newfn: regression from this change.** The instructions header renders `Instructions from: <worktree>/local-ai/config/zhao.md`, and the model took that worktree path as the project. It then searched the whole opencode repo for `math.ts` with shell and find. Fix: serve `zhao.md` via `~/.config/opencode-local/zhao.md` (a symlink to the tracked file) so no project-like path leaks.
 - B no longer wastes calls on absent Zhao tools (3–4 steps).
 
+## Round 3: config served from `~/.config/opencode-local` (commit 5b1978e693), 2 runs per cell
+
+The prompt no longer contains any repo path; the first request is 5,539 tokens. `abc-results.json` (v2 kept in `abc-results-v2.json`).
+
+| arm | pass | steps (each run) | s | max ctx |
+|---|---|---|---|---|
+| A Zhao-only | 3/4 | 16, 7, 5, 9 | 22–60 | 6,485–8,600 |
+| B built-ins only | 4/4 | 3, 4, 3, 4 | 15–25 | 4,793–5,119 |
+| C Zhao + edit | **4/4** (was 0/2) | 8, 6, 10, 6 | 27–47 | 6,953–7,463 |
+
+- The only failure, A/param run 1, is **functionally correct** (`let sum = a + b; sum += c; return sum`), but fails the harness's literal `a + b + c` check. It still took 16 steps: #213 `replace_body` refusals, one `stale_revision`, and 4 raw `Bun.file` reads to see the file (Zhao has no plain "show file", G6/#211).
+- C's regression came entirely from the repo-path leak: 0/2 → 4/4.
+- **Caveat:** these are toy tasks on a 7-line file. They test tool mechanics, not usefulness, and can't show Zhao's advantage (navigation in large files). B is cheapest here for that reason. The next evaluation should use realistic tasks; see `local-ai-purpose` in memory: the goal is routing free-tier-sized work locally.
+
 ## A/B/C study (`local-ai/abc.ts`, 1 run per cell, raw data `local-ai/abc-results.json`)
 
 Arms: **A** Zhao-only (edit/write denied), **B** no Zhao (built-in edit/write), **C** everything (Zhao + edit/write). Fresh `math.ts` per cell, default 32k cap.
