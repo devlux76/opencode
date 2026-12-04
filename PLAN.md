@@ -24,6 +24,27 @@ are reused below, with corrections marked ✱.
 | Zhao friction | 14 gaps → issues #208–#216 plus a comment on #201 (`local-ai/ZHAO-FRICTION.md`) |
 | Live run against oMLX | ⏸ deliberately not done while the user benchmarks; next step after their context-capacity run |
 
+### In progress at compaction (resume here)
+
+1. **Live run #1 done** (scratch repo at `$SCRATCH/live-repo`, `OPENCODE_RUN_DIR`, normal mode,
+   not capture): Qwen made the edit correctly in 82 s over **23 steps**. First prompt 5,351 tokens,
+   final ~9.4k, prompt cache working. Memory steady at ~37% free with 1 model loaded. Failures:
+   non-JS call syntax ×3, `activate_repo` argument guessing ×3, `replace_body` TS refusals ×3
+   (root cause: the TS body span includes the braces, comment on #213), a `zhao.read` that doesn't
+   exist (#211), `check` failing without Docker, then `text_edit` preview/apply (succeeded).
+2. A Haiku worker is rewriting the `# Editing code` section of
+   `packages/core/src/plugin/system-prompt/small.txt`: exact call examples, `activate_repo({path})`
+   first, inspect returns source, TS `replace_body` needs braces. **Next:** verify the file, commit,
+   re-run the same live task (reset `math.ts` with `git checkout` in the scratch repo first) and
+   compare step counts.
+3. **Then the LFM compaction live check:** `OPENCODE_OMLX_CONTEXT_CAP=8192` so Qwen's window is
+   small, then a multi-step task. Expect oMLX `/health` `loaded_count` 1→2 (LFM summarizer).
+   Memory sampler: `$SCRATCH/mem.log`, a background loop. Kill it when done
+   (`pkill -f "memory_pressure"` is not it; it's a `while true` subshell; find it with `pgrep -f "sleep 5"`).
+4. Record both in BUDGET.md / ZHAO-FRICTION.md, then commit.
+`$SCRATCH` = `/tmp/claude-501/s/792601564616/scratchpad`. Commit with
+`git -c user.name=devlux76 -c user.email=devlux76@icloud.com`.
+
 ## 0. Goal
 
 Make the request opencode sends digestible for a small local model. Today that is
