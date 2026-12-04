@@ -56,6 +56,36 @@ Scratch repo `math.ts`; task: "give add() an optional third parameter c = 0 and 
 
 **Limit stability across discovery polls.** Run 2 hit the prompt cache on every one of 34 steps over 132 s, i.e. across several discovery refreshes. A changed limit would change the selected system prompt (small ≤64k) and the tool set, which would break the cache prefix. Run 4 compacted at exactly the ceiling computed from the 8,192 cap, after ~100 s. So the limit is applied consistently for the whole session.
 
+## 30-turn session (A-style config: Zhao-only, default 32k cap)
+
+30 sequential `run --session` turns on one session in a fresh fixture repo: 13 "add function X" edits interleaved with 17 questions. Driver: scratch `turns30.sh`.
+
+- All 30 turns exited 0. Context grew smoothly from 5,429 to 22,097. Below the 27,853 ceiling, so no compaction was needed. The compaction swap itself is shown in run 4 above.
+- Typical turn: 1–3 steps, 6–70 s. One outlier: turn 5 ("list every exported function") took 32 steps / 193 s.
+- **Correctness: 16 of 17 expected functions present; `sub` (turn 2) missing.** Turn 2 called `insert_adjacent` without `apply: true` (G15 / zhao#217) and answered "Done. `sub` … has been added". Turns 8, 19 and 23 then built `neg`, `dec` and `abs` on the missing function, so the final file fails `tsc` (`Cannot find name 'sub'` ×2). A silent preview compounds across turns.
+
+## A/B/C study (`local-ai/abc.ts`, 1 run per cell, raw data `local-ai/abc-results.json`)
+
+Arms: **A** Zhao-only (edit/write denied), **B** no Zhao (built-in edit/write), **C** everything (Zhao + edit/write). Fresh `math.ts` per cell, default 32k cap.
+
+| arm | task | pass | steps | s | max ctx | zhao | zhao text_edit | edit/write | read | errors |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A | param | ✅ | 39 | 224 | 13,839 | 20 | 15 | 0 | 1 | 21 |
+| A | newfn | ❌ | 8 | 34 | 6,982 | 6 | 0 | 0 | 0 | 1 |
+| B | param | ✅ | 7 | 39 | 5,735 | 2* | 0 | 1 | 1 | 2 |
+| B | newfn | ✅ | 9 | 44 | 5,681 | 2* | 0 | 1 | 0 | 2 |
+| C | param | ✅ | 10 | 67 | 7,890 | 6 | 2 | 0 | 1 | 3 |
+| C | newfn | ✅ | 13 | 79 | 8,120 | 8 | 0 | 0 | 2 | 4 |
+
+\* B's "zhao" calls are failed `tools.zhao.*` calls; Zhao isn't configured in B. The small prompt hardcoded Zhao call shapes.
+
+Findings:
+1. **A/newfn failed silently.** `insert_adjacent` was called without `apply: true`, so it was only a preview. The model then read the file and declared success. Zhao's preview-by-default contract is a trap for a 9B model. In A/param it also invented `tools.zhao.apply({ batch_id })`.
+2. **A/param burned 39 steps on zhao#213** (TS `replace_body` with braces → `syntax_rejected`) and on text_edit preview/apply churn, and reached 13.8k context. That is 6× B's steps.
+3. **Every Zhao arm's first call is `no_active_repo`** (G1 / #216): the model calls `outline` before `activate_repo`.
+4. **B leaks Zhao guidance.** Zhao instructions must live in the config that enables Zhao, not in the model-family prompt.
+5. **C (Zhao + edit) was the most reliable Zhao arm** and kept context low. For a 9B model today, Zhao for navigation plus a built-in edit fallback beats Zhao-only. Zhao-only becomes viable once #213 is fixed and writes apply by default (or a single-call apply).
+
 Takeaways: the prompt fixes what is Qwen's own (call shape, activation). The remaining step count is dominated by
 zhao#213 (TS `replace_body` body span includes braces). Fix that in Zhao before tuning further. One run
 each is anecdote; the A/B/C study is the real evaluation.

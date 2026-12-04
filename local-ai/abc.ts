@@ -43,6 +43,7 @@ const arms: Record<string, Config> = {
   "A-zhao-only": structuredClone(base),
   "B-no-zhao": derive((c) => {
     delete c.mcp.servers.zhao
+    delete c.instructions
     c.permissions = subagentOnly
   }),
   "C-everything": derive((c) => {

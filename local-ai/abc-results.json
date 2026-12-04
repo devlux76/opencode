@@ -1,0 +1,458 @@
+[
+  {
+    "arm": "A-zhao-only",
+    "task": "param",
+    "run": 1,
+    "pass": true,
+    "steps": 39,
+    "seconds": 223.857270833,
+    "maxContext": 13839,
+    "classes": {
+      "zhao": 20,
+      "zhao_text_edit": 15,
+      "read": 1
+    },
+    "errors": [
+      "Error: {\"error\": {\"code\": \"no_active_repo\", \"message\": \"No repo is active on this connection. Call activate_repo with the ABSOLUTE repo path first.\"}}\n    at <p",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"unknown_target\", \"message\": \"Target not found; error.detail says exactly what is missing. name_path is exact ('func', 'Class', 'Class",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"unknown_target\", \"message\": \"Target not found; error.detail says exactly what is missing. name_path is exact ('func', 'Class', 'Class",
+      "Error: Unknown tool 'zhao.apply'. Did you mean tools.zhao.undo?\n    at <program>:1:7\nUse search to find available tools.",
+      "Error: Unknown tool 'zhao.diagnostic'. Did you mean tools.zhao.diagnostics?\n    at <program>:1:7\nUse search to find available tools.",
+      "Error: {\"error\": {\"code\": \"unknown_target\", \"message\": \"Target not found; error.detail says exactly what is missing. name_path is exact ('func', 'Class', 'Class",
+      "Error: {\"error\": {\"code\": \"unknown_target\", \"message\": \"Target not found; error.detail says exactly what is missing. name_path is exact ('func', 'Class', 'Class",
+      "Error: {\"error\": {\"code\": \"unknown_target\", \"message\": \"Target not found; error.detail says exactly what is missing. name_path is exact ('func', 'Class', 'Class",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"collision\", \"message\": \"The new name (or, for create_file, the path) already exists. See error.detail.\", \"detail\": \"add already exist",
+      "Error: {\"error\": {\"code\": \"collision\", \"message\": \"The new name (or, for create_file, the path) already exists. See error.detail.\", \"detail\": \"add already exist",
+      "Error: {\"error\": {\"code\": \"collision\", \"message\": \"The new name (or, for create_file, the path) already exists. See error.detail.\", \"detail\": \"add already exist",
+      "Error: {\"error\": {\"code\": \"unknown_target\", \"message\": \"Target not found; error.detail says exactly what is missing. name_path is exact ('func', 'Class', 'Class",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;"
+    ],
+    "calls": [
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.outline({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.activate_repo({ path: \"/tmp/claude-501/s/792601564616/scratchpad/abc-repo\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.outline({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.inspect({ path: \"math.ts\", name_path: \"add\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"export function add(a: number, b: number, c: number = 0) {\\n  return a + b + c\\n"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"export function add(a: number, b: number, c: number = 0) {\\n  return a + b + c\\n"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number) {\",\n  replace: \"export function add(a: number, b: number, c: "
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"  return a + b\",\n  replace: \"  return a + b + c\",\n  check: false,\n  apply: false\n})"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number, c: number = 0) {\",\n  replace: \"export function add(a: number,"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.diagnostics({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"export function add(a: number, b: number, c: number = 0) {\\n  return a + b + c\\n"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"  return a + b + c\",\n  indent: \"  \",\n  check: false,\n  apply: false\n})"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number) {\\n  return a + b\\n}\\n\",\n  replace: \"export function add(a: n"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number, c: number = 0) {\\n  return a + b + c\\n}\\n\",\n  replace: \"expor"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.apply({ batch_id: \"e47a194495f9c02a\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.diagnostic({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.diagnostics({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "read"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number)\",\n  replace: \"export function add(a: number, b: number, c: nu"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"  return a + b\",\n  replace: \"  return a + b + c\",\n  check: false,\n  apply: false\n})"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number, c: number = 0)\",\n  replace: \"export function add(a: number, b"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number, c: number = 0) {\",\n  replace: \"export function add(a: number,"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number, c: number = 0) {\",\n  replace: \"export function add(a: number,"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"export function add(a: number, b: number, c: number = 0) {\\n  return a + b + c\\n"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number) {\",\n  replace: \"  return a + b + c\\n}\\n\",\n  check: false,\n  a"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.outline({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"  return a + b + c\"\n})"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.insert_adjacent({\n  path: \"math.ts\",\n  name_path: \"add\",\n  position: \"before\",\n  code: \"export function add(a: number, b: number, c: number = 0"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.insert_adjacent({\n  path: \"math.ts\",\n  name_path: \"double\",\n  position: \"before\",\n  code: \"export function add(a: number, b: number, c: number "
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.insert_adjacent({\n  path: \"math.ts\",\n  name_path: \"double\",\n  position: \"after\",\n  code: \"export function add(new: number, new: number, new: nu"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number, c: number = 0)\",\n  replace: \"\",\n  check: false,\n  apply: fals"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.read({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"export function add(a: number, b: number, c: number = 0) {\\n  return a + b + c\\n"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number) {\",\n  replace: \"  return a + b + c\\n}\",\n  check: false,\n  app"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number) {\",\n  replace: \"export function add(a: number, b: number, c: "
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"  return a + b\",\n  replace: \"  return a + b + c\",\n  check: false,\n  apply: true\n})"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.diagnostics({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "read"
+      }
+    ]
+  },
+  {
+    "arm": "A-zhao-only",
+    "task": "newfn",
+    "run": 1,
+    "pass": false,
+    "steps": 8,
+    "seconds": 34.264228625000015,
+    "maxContext": 6982,
+    "classes": {
+      "zhao": 6
+    },
+    "errors": [
+      "Error: {\"error\": {\"code\": \"no_active_repo\", \"message\": \"No repo is active on this connection. Call activate_repo with the ABSOLUTE repo path first.\"}}\n    at <p"
+    ],
+    "calls": [
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.outline({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.activate_repo({ path: \"/tmp/claude-501/s/792601564616/scratchpad/abc-repo\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.outline({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.inspect({ path: \"math.ts\", name_path: \"add\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.insert_adjacent({ path: \"math.ts\", name_path: \"add\", position: \"after\", code: \"export function triple(x: number) {\\n  return add(add(x, x), x)\\"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.diagnostics({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "read"
+      }
+    ]
+  },
+  {
+    "arm": "B-no-zhao",
+    "task": "param",
+    "run": 1,
+    "pass": true,
+    "steps": 7,
+    "seconds": 38.926341583,
+    "maxContext": 5735,
+    "classes": {
+      "zhao": 2,
+      "other": 2,
+      "read": 1,
+      "edit_write": 1
+    },
+    "errors": [
+      "Error: Unknown tool 'zhao.outline'.\n    at <program>:1:7\nUse search to find available tools.",
+      "Error: Unknown tool 'zhao.replace_body'. Did you mean tools.opencode.artifact_update?\n    at <program>:1:7\nUse search to find available tools."
+    ],
+    "calls": [
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.outline({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.search({ query: \"outline\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.read({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({ path: \"math.ts\", name_path: \"add\", code: \"function add(a: number, b: number, c: number = 0) {\\n  return a + b + c\\n}\\n\\nexport f"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.search({ query: \"replace_body\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.edit({ path: \"math.ts\", oldString: \"export function add(a: number, b: number) {\\n  return a + b\\n}\", newString: \"export function add(a: number, b: n"
+      }
+    ]
+  },
+  {
+    "arm": "B-no-zhao",
+    "task": "newfn",
+    "run": 1,
+    "pass": true,
+    "steps": 9,
+    "seconds": 44.199151541999946,
+    "maxContext": 5681,
+    "classes": {
+      "zhao": 2,
+      "other": 4,
+      "edit_write": 1
+    },
+    "errors": [
+      "Error: Unknown tool 'zhao.insert_adjacent'.\n    at <program>:1:7\nUse search to find available tools.",
+      "Error: Unknown tool 'opencode.search'. Did you mean tools.opencode.session.search?\n    at <program>:1:7\nUse search to find available tools."
+    ],
+    "calls": [
+      {
+        "tool": "read"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.execute({ code: `await tools.execute({ code: `await tools.zhao.insert_adjacent({ path: \"/tmp/claude-501/s/792601564616/scratchpad/abc-repo/math.ts\","
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.insert_adjacent({ path: \"/tmp/claude-501/s/792601564616/scratchpad/abc-repo/math.ts\", name_path: \"double\", body: \"export function triple(x: num"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.search({ query: \"insert\", limit: 5 })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.search({ query: \"zhao\", limit: 5 })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.opencode.search({ query: \"insert\", limit: 5 })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.opencode.session.search({ query: \"insert\", limit: 5 })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.write({ path: \"/tmp/claude-501/s/792601564616/scratchpad/abc-repo/math.ts\", content: `export function add(a: number, b: number) {\n  return a + b\n}\n\n"
+      }
+    ]
+  },
+  {
+    "arm": "C-everything",
+    "task": "param",
+    "run": 1,
+    "pass": true,
+    "steps": 10,
+    "seconds": 66.62108762500004,
+    "maxContext": 7890,
+    "classes": {
+      "zhao": 6,
+      "read": 1,
+      "zhao_text_edit": 2
+    },
+    "errors": [
+      "Error: {\"error\": {\"code\": \"no_active_repo\", \"message\": \"No repo is active on this connection. Call activate_repo with the ABSOLUTE repo path first.\"}}\n    at <p",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;"
+    ],
+    "calls": [
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.search({ query: \"add\", limit: 5 })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.activate_repo({ path: \"/tmp/claude-501/s/792601564616/scratchpad/abc-repo\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.outline({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.inspect({ path: \"math.ts\", name_path: \"add\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"export function add(a: number, b: number, c: number = 0) {\\n  return a + b + c\\n"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"export function add(a: number, b: number, c: number = 0) {\\n  return a + b + c\\n"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.read({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number) {\\n  return a + b\\n}\",\n  replace: \"export function add(a: num"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.text_edit({\n  path: \"math.ts\",\n  find: \"export function add(a: number, b: number) {\\n  return a + b\\n}\",\n  replace: \"export function add(a: num"
+      }
+    ]
+  },
+  {
+    "arm": "C-everything",
+    "task": "newfn",
+    "run": 1,
+    "pass": true,
+    "steps": 13,
+    "seconds": 78.85122537499998,
+    "maxContext": 8120,
+    "classes": {
+      "zhao": 8,
+      "read": 2,
+      "other": 2
+    },
+    "errors": [
+      "Error: {\"error\": {\"code\": \"no_active_repo\", \"message\": \"No repo is active on this connection. Call activate_repo with the ABSOLUTE repo path first.\"}}\n    at <p",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"syntax_rejected\", \"message\": \"The result would not compile/parse, so nothing was written. error.detail gives line, column and reason;",
+      "Error: {\"error\": {\"code\": \"check_failed\", \"message\": \"The container check blocked the write. See check for diagnostics.\"}, \"check\": {\"ok\": false, \"checks\": [{\"i"
+    ],
+    "calls": [
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.outline({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.activate_repo({ path: \"/tmp/claude-501/s/792601564616/scratchpad/abc-repo\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.outline({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.inspect({ path: \"math.ts\", name_path: \"add\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"export function add(a: number, b: number) {\\n  return a + b\\n}\",\n  indent: \"  \","
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.replace_body({\n  path: \"math.ts\",\n  name_path: \"add\",\n  code: \"export function add(a: number, b: number) {\\n  return a + b\\n}\",\n  indent: \"  \","
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.read({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.insert_adjacent({\n  path: \"math.ts\",\n  name_path: \"add\",\n  position: \"after\",\n  code: \"export function triple(x: number) {\\n  return add(add(x,"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.zhao.insert_adjacent({\n  path: \"math.ts\",\n  name_path: \"add\",\n  position: \"after\",\n  code: \"export function triple(x: number) {\\n  return add(add(x,"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.read({ path: \"math.ts\" })"
+      },
+      {
+        "tool": "execute",
+        "code": "await tools.execute({ code: \"Bun.write('math.ts', `export function add(a: number, b: number) {\\n  return a + b\\n}\\n\\nexport function double(x: number) {\\n  retu"
+      },
+      {
+        "tool": "execute",
+        "code": "const content = `export function add(a: number, b: number) {\n  return a + b\n}\n\nexport function double(x: number) {\n  return add(x, x)\n}\n\nexport function triple("
+      }
+    ]
+  }
+]
