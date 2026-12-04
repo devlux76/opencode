@@ -50,6 +50,9 @@ const arms: Record<string, Config> = {
     c.permissions = subagentOnly
   }),
 }
+// See run.sh: the Zhao instructions are served from a neutral path.
+await mkdir(`${Bun.env.HOME}/.config/opencode-local`, { recursive: true })
+await Bun.write(`${Bun.env.HOME}/.config/opencode-local/zhao.md`, Bun.file(new URL("./config/zhao.md", import.meta.url)))
 for (const [name, config] of Object.entries(arms)) {
   await mkdir(`${scratch}/abc-config/${name}`, { recursive: true })
   await Bun.write(`${scratch}/abc-config/${name}/opencode.json`, JSON.stringify(config, null, 2))

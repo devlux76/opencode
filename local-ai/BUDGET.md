@@ -64,6 +64,27 @@ Scratch repo `math.ts`; task: "give add() an optional third parameter c = 0 and 
 - Typical turn: 1–3 steps, 6–70 s. One outlier: turn 5 ("list every exported function") took 32 steps / 193 s.
 - **Correctness: 16 of 17 expected functions present; `sub` (turn 2) missing.** Turn 2 called `insert_adjacent` without `apply: true` (G15 / zhao#217) and answered "Done. `sub` … has been added". Turns 8, 19 and 23 then built `neg`, `dec` and `abs` on the missing function, so the final file fails `tsc` (`Cannot find name 'sub'` ×2). A silent preview compounds across turns.
 
+## Round 2: Zhao guidance moved to `instructions`, "always `apply: true`" (commit 864dcbf6b8)
+
+The first request grew to 5,599 tokens (+284 for `zhao.md`); `budget/after-config-instructions.json`.
+
+**30-turn session v2:** **17/17 functions, `tsc` clean**, 76 steps / 564 s (v1: 16/17, 100 steps / 1,016 s, worst turn 32 steps → now 5). Context 5,614 → 23,658. Background precompute ran: LFM was seen generating in the oMLX status at turn ~24. The ceiling wasn't reached, so no swap.
+
+**A/B/C v2** (`abc-results.json`; v1 kept in `abc-results-v1.json`):
+
+| arm | task | pass | steps | s | max ctx | errors |
+|---|---|---|---|---|---|---|
+| A | param | ✅ | 11 (was 39) | 40 | 7,386 | 2 |
+| A | newfn | ✅ (was ❌) | 8 | 27 | 7,292 | 2 |
+| B | param | ✅ | 3 | 20 | 4,852 | 0 |
+| B | newfn | ✅ | 4 | 29 | 5,191 | 1 |
+| C | param | ❌ | 14 | 87 | 8,668 | 5 |
+| C | newfn | ❌ | 32 | 280 | 20,130 | 8 |
+
+- C/param: `text_edit` without `apply` (silent preview, zhao#217 again) plus #213.
+- **C/newfn: regression from this change.** The instructions header renders `Instructions from: <worktree>/local-ai/config/zhao.md`, and the model took that worktree path as the project. It then searched the whole opencode repo for `math.ts` with shell and find. Fix: serve `zhao.md` via `~/.config/opencode-local/zhao.md` (a symlink to the tracked file) so no project-like path leaks.
+- B no longer wastes calls on absent Zhao tools (3–4 steps).
+
 ## A/B/C study (`local-ai/abc.ts`, 1 run per cell, raw data `local-ai/abc-results.json`)
 
 Arms: **A** Zhao-only (edit/write denied), **B** no Zhao (built-in edit/write), **C** everything (Zhao + edit/write). Fresh `math.ts` per cell, default 32k cap.

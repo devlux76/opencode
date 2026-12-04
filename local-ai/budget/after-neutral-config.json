@@ -1,0 +1,105 @@
+{
+  "label": "after-neutral-config",
+  "model": "Qwen3.5-9B-MLX-4bit",
+  "total": 5539,
+  "toolsTotal": 1448,
+  "pieces": [
+    {
+      "label": "system[0] › You are a coding agent in OpenCode, running on a small local",
+      "chars": 154,
+      "tokens": 37
+    },
+    {
+      "label": "system[0] › # Working style",
+      "chars": 320,
+      "tokens": 79
+    },
+    {
+      "label": "system[0] › # Editing code",
+      "chars": 188,
+      "tokens": 41
+    },
+    {
+      "label": "system[0] › # Harness",
+      "chars": 171,
+      "tokens": 36
+    },
+    {
+      "label": "system[0] › # Your Model",
+      "chars": 92,
+      "tokens": 47
+    },
+    {
+      "label": "system[0] › # Code Mode",
+      "chars": 948,
+      "tokens": 257
+    },
+    {
+      "label": "system[0] › ## Code Mode tools (call only inside `execute`)",
+      "chars": 7387,
+      "tokens": 1942
+    },
+    {
+      "label": "system[0] › ## llm() in Code Mode",
+      "chars": 470,
+      "tokens": 115
+    },
+    {
+      "label": "system[0] › <mcp_instructions>",
+      "chars": 1153,
+      "tokens": 268
+    },
+    {
+      "label": "system[0] › <available_references>",
+      "chars": 1861,
+      "tokens": 400
+    },
+    {
+      "label": "system[0] › <available_skills>",
+      "chars": 1218,
+      "tokens": 314
+    },
+    {
+      "label": "system[0] › # Editing code with Zhao",
+      "chars": 1248,
+      "tokens": 334
+    },
+    {
+      "label": "system[0] › <env>",
+      "chars": 638,
+      "tokens": 198
+    },
+    {
+      "label": "user[1] › hello",
+      "chars": 5,
+      "tokens": 1
+    },
+    {
+      "label": "tool › cancel",
+      "chars": 473,
+      "tokens": 103
+    },
+    {
+      "label": "tool › question",
+      "chars": 1459,
+      "tokens": 306
+    },
+    {
+      "label": "tool › skill",
+      "chars": 507,
+      "tokens": 98
+    },
+    {
+      "label": "tool › execute",
+      "chars": 2715,
+      "tokens": 605
+    }
+  ],
+  "request": {
+    "max_completion_tokens": 4096,
+    "enable_thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  }
+}
