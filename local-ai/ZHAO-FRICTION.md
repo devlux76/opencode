@@ -1,0 +1,49 @@
+# Zhao friction log — local-AI migration
+
+Every Haiku worker in this effort is told to work through Zhao only. Each worker's transcript is
+audited by `local-ai/zhao-audit.py report <subagents-dir>`. Each failure is classified as:
+
+- **ZHAO-GAP**: the worker left Zhao (or used `text_edit`) because no Zhao tool could do the job
+  → filed or appended to an issue on devlux76/zhao.
+- **MODEL-CHOICE**: a Zhao tool would have done the job and the worker reached elsewhere
+  → a prompting/instruction problem; see "Instruction changes" below.
+
+## Zhao gaps
+
+| # | gap | evidence | issue |
+|---|---|---|---|
+| G1 | `activate_repo` reports success over the HTTP MCP transport, but the next call on the same connection gets `no_active_repo`; `status` shows `repo:null, roots:[]`. Passing `root=<abs path>` on every call works. Looks like a regression of closed #98. | first explorer wave, 2026-12-04: a worker blocked after 10 calls; reproduced by the orchestrator | pending |
+| G2 | TypeScript: a module-level `const` whose initializer is a call, not an arrow function, is not a symbol, and neither is anything nested inside it. Effect-style code puts almost everything in `const layer = Layer.effect(Svc, Effect.gen(function* () { ... }))`, so `outline` sees only the scaffolding. Example: `packages/core/src/session/context.ts`, where `layer` (L91–264, the whole section builder) is invisible and only `minimalVariant`/`lowerVariant` (arrow consts) appear. `inspect` says to use `text_edit`. | 3 of 4 explorers blocked on this (context.ts, flag.ts registry, global.ts) | pending |
+| G3 | `outline` on a file of top-level expressions/default exports returns `[]` (`packages/cli/src/commands/handlers/run.ts`, 44 lines), so the file can't be navigated at all. | explorer 5 | pending (fold into G2) |
+| G4 | No string-literal / text search. Hook names (`"model.request"`), registry keys (`full_codemode`), `pinned: true` and env vars (`OPENCODE_CONFIG_DIR`) can't be found; `search` is identifier-only and returns unrelated hits. | explorers 1 and 5 | pending |
+| G5 | Calls through namespace re-exports (`export * as SystemPrompt` → `SystemPrompt.make(...)`) don't resolve, so `uses(make)` returns unrelated same-named symbols or nothing (repo: 210k unresolved and 368k dynamic refs out of 647k). An empty `uses` can't be told apart from "no callers". | explorer 1 | pending |
+| G7 | **TS named-import calls are not resolved, even in plain named functions.** `uses(defaultCodeMode)` → `[]`. Ground truth (grep): `tool.ts:53` imports it from `./tool/runtime.js` and calls it at `tool.ts:670` (inside `layer`), `:955` (inside generator `codeModeTools`) and `:983`. Same for `modelTools`, `createLocalProviderPlugin`, `calculateCeiling`. `delete`'s `has_callers` guard and `rename` depend on this graph, so on this repo they can delete or rename a used symbol without a refusal. | explorer 2 (retry), verified by orchestrator | pending |
+| G6 | No way to read a non-code text file (`system.txt` prompt templates, JSON config, `.md`), even though `text_edit`/`create_file` can write them. | expected; workers avoided it | pending |
+
+## Model-choice failures
+
+| # | worker task | tool reached for | Zhao tool that would have worked |
+|---|---|---|---|
+| M1 | map context sections + hooks | `sed` on `model-request.ts` L110–130 | `inspect baseTranscript` |
+| M2 | map context sections + hooks | grep/sed on `packages/plugin/src/effect/session.ts` | `outline` + `inspect` (type aliases are symbols) |
+| M3 | map plugin loading/flags/CLI | grep/sed on `run/run.ts`, `compaction.ts`, `model-request.ts`, `plugin/agent.ts` (≈6 calls) | `outline`/`inspect` on those function bodies |
+| M4 | provider plumbing | `Read schema/src/model.ts` | `inspect Model.Info` |
+
+**Pattern: fallback stickiness.** In wave 0 every model-choice failure came *after* a legitimate
+ZHAO-GAP fallback. Once a worker had grep open it kept using it, including for function bodies
+Zhao serves well. Workers that met no gap stayed at 0 failures.
+
+## Instruction changes
+
+1. Workers are told to pass `root=<worktree>` on **every** Zhao call (workaround for G1).
+2. Wave 1+: the known gaps (G2/G4/G6) are named explicitly with the allowed fallback (Grep for the
+   literal, then a ranged Read of only those lines). After each fallback the worker must go back to
+   Zhao for the next step.
+3. Wave 1+: tasks are scoped to stay under ~80k. A fresh general-purpose Haiku worker starts at
+   ≈45–50k (wave-0 idle baseline: 57k after 11 calls), so the real work budget is ~60k.
+
+## Per-wave audit totals
+
+| wave | agents | tool calls | zhao calls | failures | max peak ctx |
+|---|---|---|---|---|---|
+| 0 explore | 8 | 223 | 177 | 30 (≈23 ZHAO-GAP, ≈7 MODEL-CHOICE) | 103k (1 agent over 100k soft cap) |
