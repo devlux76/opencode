@@ -5,6 +5,25 @@ Nothing goes upstream and repo `AGENTS.md` conventions do not apply. Commits sta
 Supersedes the advisory `PLAN.md` in the main checkout (untracked on `local`). Its verified facts
 are reused below, with corrections marked ✱.
 
+## Status (2026-12-04, end of the first run)
+
+| item | state |
+|---|---|
+| A1–A3 capture stub, token meter, baseline | ✅ `local-ai/capture-server.ts`, `measure.ts`, `BUDGET.md` |
+| B1 native `omlx` provider (tools on, embeddings filtered, `OPENCODE_OMLX_CONTEXT_CAP`) | ✅ +5 tests |
+| B2 isolated config (`local-ai/config`, `run.sh`, thinking off, output 4096) | ✅ |
+| C1 compaction reserve scaled to window | ✅ +8 tests; 70 compaction tests pass |
+| C2 small-window tool policy | ✅ +4 tests |
+| C3 small-model, Zhao-first system prompt (window ≤ 64k) | ✅ |
+| C4 MCP `pinned` config and compact pinned descriptions; 8 Zhao tools pinned | ✅ |
+| C5 LFM3 rolling compaction (`agents.compaction.model`, background on) | ✅ config; ⚠ not exercised live |
+| C6 subagent/edit/write denied in local config (Zhao is the editor) | ✅ |
+| First request | **16,406 → 6,064 (neutral) → 5,315** tokens, Zhao 0 → 8 visible tools |
+| typecheck (`packages/core`, `packages/schema`) | ✅ clean |
+| Tests | ✅ all touched suites pass. `test/mcp/stdio.test.ts` "kills the descendants…" fails **on the base commit too** (pre-existing) |
+| Zhao friction | 14 gaps → issues #208–#216 plus a comment on #201 (`local-ai/ZHAO-FRICTION.md`) |
+| Live run against oMLX | ⏸ deliberately not done while the user benchmarks; next step after their context-capacity run |
+
 ## 0. Goal
 
 Make the request opencode sends digestible for a small local model. Today that is
