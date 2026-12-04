@@ -52,6 +52,10 @@ Scratch repo `math.ts`; task: "give add() an optional third parameter c = 0 and 
 | 2 | small.txt v2 (exact call shapes) | 34 | 132 s | ✅ correct | syntax and activation fixed (activated at step 2). Still stuck on TS `replace_body` (#213), mixed up `text_edit` preview vs apply, and finally overwrote via a `shell` heredoc. The `edit` permission deny did block `Bun.write` inside `execute`. |
 | 3 | cap 8192 (compaction probe) | 7 | 34 s | ✅ | context climbed 5,447 → 6,859 (ceiling 6,963). oMLX `loaded_count` 1→2 and +1.02 GB resident = LFM3-1.7B loaded by **background precompute**. Free memory dipped to 17%, recovered to 27%. |
 
+| 4 | cap 8192, 12-step read-only task (full swap) | 12 | 116 s | ✅ | per-step context 5,464 → 7,063, then **5,893** after step 8. The session store has a `compaction` message (`reason: auto`, `status: completed`, model `omlx/LFM3-1.7B-MLX-4bit`, structured `## Objective / ## Requirements …` summary) between assistant steps 8 and 9. Qwen continued 4 more steps on the swapped history and exited 0. The drop is only ~1.2k because `keep.tokens: 4000` retains the recent tail verbatim. |
+
+**Limit stability across discovery polls.** Run 2 hit the prompt cache on every one of 34 steps over 132 s, i.e. across several discovery refreshes. A changed limit would change the selected system prompt (small ≤64k) and the tool set, which would break the cache prefix. Run 4 compacted at exactly the ceiling computed from the 8,192 cap, after ~100 s. So the limit is applied consistently for the whole session.
+
 Takeaways: the prompt fixes what is Qwen's own (call shape, activation). The remaining step count is dominated by
 zhao#213 (TS `replace_body` body span includes braces). Fix that in Zhao before tuning further. One run
 each is anecdote; the A/B/C study is the real evaluation.
