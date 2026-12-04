@@ -41,3 +41,17 @@ Compaction ceiling = 32,768 − max(15%, min(16k, ¼·window)) = **24,576** (was
   user wants.
 - `question` tool (306): useful interactively; could be hidden for headless runs.
 - `execute` (605): the Code Mode entry point, which has to stay.
+
+## Live runs against oMLX (2026-12-04, after the build)
+
+Scratch repo `math.ts`; task: "give add() an optional third parameter c = 0 and include it in the sum; use Zhao".
+
+| run | prompt | steps | wall | result | notes |
+|---|---|---|---|---|---|
+| 1 | small.txt v1 | 23 | 82 s | ✅ correct | first request 5,351, last ~9.4k, prompt cache hit every step. Failures: non-JS call syntax ×3, `activate_repo` arg guessing ×3, TS `replace_body` refusals ×3 (zhao#213), invented `zhao.read` (zhao#211); finished with `text_edit` preview→apply |
+| 2 | small.txt v2 (exact call shapes) | 34 | 132 s | ✅ correct | syntax and activation fixed (activated at step 2). Still stuck on TS `replace_body` (#213), mixed up `text_edit` preview vs apply, and finally overwrote via a `shell` heredoc. The `edit` permission deny did block `Bun.write` inside `execute`. |
+| 3 | cap 8192 (compaction probe) | 7 | 34 s | ✅ | context climbed 5,447 → 6,859 (ceiling 6,963). oMLX `loaded_count` 1→2 and +1.02 GB resident = LFM3-1.7B loaded by **background precompute**. Free memory dipped to 17%, recovered to 27%. |
+
+Takeaways: the prompt fixes what is Qwen's own (call shape, activation). The remaining step count is dominated by
+zhao#213 (TS `replace_body` body span includes braces). Fix that in Zhao before tuning further. One run
+each is anecdote; the A/B/C study is the real evaluation.

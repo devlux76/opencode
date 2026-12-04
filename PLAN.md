@@ -16,34 +16,18 @@ are reused below, with corrections marked ✱.
 | C2 small-window tool policy | ✅ +4 tests |
 | C3 small-model, Zhao-first system prompt (window ≤ 64k) | ✅ |
 | C4 MCP `pinned` config and compact pinned descriptions; 8 Zhao tools pinned | ✅ |
-| C5 LFM3 rolling compaction (`agents.compaction.model`, background on) | ✅ config; ⚠ not exercised live |
+| C5 LFM3 rolling compaction (`agents.compaction.model`, background on) | ✅ config; background precompute observed loading LFM live |
 | C6 subagent/edit/write denied in local config (Zhao is the editor) | ✅ |
 | First request | **16,406 → 6,064 (neutral) → 5,315** tokens, Zhao 0 → 8 visible tools |
 | typecheck (`packages/core`, `packages/schema`) | ✅ clean |
 | Tests | ✅ all touched suites pass. `test/mcp/stdio.test.ts` "kills the descendants…" fails **on the base commit too** (pre-existing) |
 | Zhao friction | 14 gaps → issues #208–#216 plus a comment on #201 (`local-ai/ZHAO-FRICTION.md`) |
-| Live run against oMLX | ⏸ deliberately not done while the user benchmarks; next step after their context-capacity run |
+| Live runs against oMLX | ✅ 3 runs, all correct (23 / 34 / 7 steps); see BUDGET.md |
 
-### In progress at compaction (resume here)
+### Live verification (done)
 
-1. **Live run #1 done** (scratch repo at `$SCRATCH/live-repo`, `OPENCODE_RUN_DIR`, normal mode,
-   not capture): Qwen made the edit correctly in 82 s over **23 steps**. First prompt 5,351 tokens,
-   final ~9.4k, prompt cache working. Memory steady at ~37% free with 1 model loaded. Failures:
-   non-JS call syntax ×3, `activate_repo` argument guessing ×3, `replace_body` TS refusals ×3
-   (root cause: the TS body span includes the braces, comment on #213), a `zhao.read` that doesn't
-   exist (#211), `check` failing without Docker, then `text_edit` preview/apply (succeeded).
-2. A Haiku worker is rewriting the `# Editing code` section of
-   `packages/core/src/plugin/system-prompt/small.txt`: exact call examples, `activate_repo({path})`
-   first, inspect returns source, TS `replace_body` needs braces. **Next:** verify the file, commit,
-   re-run the same live task (reset `math.ts` with `git checkout` in the scratch repo first) and
-   compare step counts.
-3. **Then the LFM compaction live check:** `OPENCODE_OMLX_CONTEXT_CAP=8192` so Qwen's window is
-   small, then a multi-step task. Expect oMLX `/health` `loaded_count` 1→2 (LFM summarizer).
-   Memory sampler: `$SCRATCH/mem.log`, a background loop. Kill it when done
-   (`pkill -f "memory_pressure"` is not it; it's a `while true` subshell; find it with `pgrep -f "sleep 5"`).
-4. Record both in BUDGET.md / ZHAO-FRICTION.md, then commit.
-`$SCRATCH` = `/tmp/claude-501/s/792601564616/scratchpad`. Commit with
-`git -c user.name=devlux76 -c user.email=devlux76@icloud.com`.
+See `local-ai/BUDGET.md` § Live runs: three live Qwen runs all ended correct. LFM3 background
+precompute was observed loading (+1.02 GB), with a free-memory low of 17%. Remaining step count is dominated by zhao#213.
 
 ## 0. Goal
 
