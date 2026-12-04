@@ -60,7 +60,8 @@ async function run(input: RunCommandInput, signal: AbortSignal) {
   if (input.fork && !input.continue && !input.session) fail("--fork requires --continue or --session")
   if (input.worktree !== undefined && (input.continue || input.session))
     fail("--worktree starts a new session and cannot be combined with --continue or --session")
-  const directory = process.cwd()
+  // local-ai: lets measurement runs target a neutral directory while bun runs from packages/cli.
+  const directory = process.env.OPENCODE_RUN_DIR ?? process.cwd()
   const argument = input.message.join(" ") || undefined
   // With a message argument, stdin is extra context: a shell pipe is read in full, but the open, silent
   // stdin that spawn's default stdio gives a child must not hold the run.

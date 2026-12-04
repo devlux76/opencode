@@ -16,6 +16,7 @@
   "providers": {
     "omlx": {
       "models": {
+        "LFM3-1.7B-MLX-4bit": { "limit": { "context": 131072, "output": 4096 } },
         "Qwen3.5-9B-MLX-4bit": {
           "limit": { "output": 4096 },
           "body": {
@@ -40,8 +41,12 @@
       }
     }
   },
+  "agents": {
+    "compaction": { "model": "omlx/LFM3-1.7B-MLX-4bit" }
+  },
   "compaction": {
     "auto": true,
+    "background": true,
     "keep": { "tokens": 4000 },
     "buffer": "15%"
   }

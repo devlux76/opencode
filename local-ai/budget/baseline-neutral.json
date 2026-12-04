@@ -1,0 +1,105 @@
+{
+  "label": "baseline-neutral",
+  "model": "Qwen3.5-9B-MLX-4bit",
+  "total": 6064,
+  "toolsTotal": 2041,
+  "pieces": [
+    {
+      "label": "system[0] › You are an AI agent running in OpenCode, a coding agent harn",
+      "chars": 138,
+      "tokens": 29
+    },
+    {
+      "label": "system[0] › # Harness",
+      "chars": 495,
+      "tokens": 100
+    },
+    {
+      "label": "system[0] › # Communication",
+      "chars": 140,
+      "tokens": 29
+    },
+    {
+      "label": "system[0] › # Working in codebases",
+      "chars": 234,
+      "tokens": 46
+    },
+    {
+      "label": "system[0] › # Your Model",
+      "chars": 92,
+      "tokens": 47
+    },
+    {
+      "label": "system[0] › # Code Mode",
+      "chars": 948,
+      "tokens": 257
+    },
+    {
+      "label": "system[0] › ## Code Mode tools (call only inside `execute`)",
+      "chars": 7155,
+      "tokens": 1797
+    },
+    {
+      "label": "system[0] › ## agent(), agent.start() and llm() in Code Mode",
+      "chars": 1966,
+      "tokens": 463
+    },
+    {
+      "label": "system[0] › <mcp_instructions>",
+      "chars": 1153,
+      "tokens": 268
+    },
+    {
+      "label": "system[0] › <available_references>",
+      "chars": 1985,
+      "tokens": 440
+    },
+    {
+      "label": "system[0] › <available_skills>",
+      "chars": 1261,
+      "tokens": 327
+    },
+    {
+      "label": "system[0] › <env>",
+      "chars": 638,
+      "tokens": 198
+    },
+    {
+      "label": "user[1] › hello",
+      "chars": 5,
+      "tokens": 1
+    },
+    {
+      "label": "tool › cancel",
+      "chars": 473,
+      "tokens": 103
+    },
+    {
+      "label": "tool › question",
+      "chars": 1459,
+      "tokens": 306
+    },
+    {
+      "label": "tool › skill",
+      "chars": 507,
+      "tokens": 98
+    },
+    {
+      "label": "tool › subagent",
+      "chars": 2628,
+      "tokens": 556
+    },
+    {
+      "label": "tool › execute",
+      "chars": 2715,
+      "tokens": 605
+    }
+  ],
+  "request": {
+    "max_completion_tokens": 4096,
+    "enable_thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  }
+}

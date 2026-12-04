@@ -131,9 +131,9 @@ The orchestrator runs typecheck/tests between waves, so workers stay inside Zhao
   `ceiling − PRECOMPUTE_LEAD`, and `usePrecomputed` swaps it in), and (c) a configurable summarizer
   (`selectModel` uses the hidden `compaction` agent's model, falling back to the session model).
   Plan: config `agents.compaction.model = omlx/LFM3-1.7B-MLX-4bit` with its own
-  `limit.context 131072`, plus `compaction.background: true`. Code: `PRECOMPUTE_LEAD` is a fixed 60k,
-  so in a 32k window precompute fires from turn 1. Scale it with the window (e.g.
-  `min(60_000, floor(window * 0.35))`), and keep 200k windows unchanged.
+  `limit.context 131072`, plus `compaction.background: true`. ✱No code change is needed for the
+  lead: `precompute` starts at `ceiling − min(PRECOMPUTE_LEAD, (ceiling − cycleStart) / 2)`, which
+  already self-scales. The real small-window fix is C1's reserve floor.
 
 ### Baseline (2026-12-04, stub capture, "hello", cwd = packages/cli)
 
