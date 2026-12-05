@@ -71,27 +71,11 @@ const selectedArms = Object.keys(arms).filter((name) => armPrefixes.some((p) => 
 async function resetRepo(task: Task) {
   await rm(repo, { recursive: true, force: true })
   await mkdir(repo, { recursive: true })
-  Bun.spawnSync(["cp", "-R", `${root}/packages/patchmark/src`, `${repo}/src`])
-  await mkdir(`${repo}/test`, { recursive: true })
-  Bun.spawnSync(["cp", `${root}/packages/patchmark/test/patchmark.test.ts`, `${repo}/test/patchmark.test.ts`])
-  await Bun.write(`${repo}/package.json`, JSON.stringify({ name: "patchmark", type: "module", private: true }, null, 2))
-  await Bun.write(
-    `${repo}/tsconfig.json`,
-    JSON.stringify(
-      {
-        compilerOptions: {
-          target: "ESNext",
-          module: "ESNext",
-          moduleResolution: "bundler",
-          strict: true,
-          noEmit: true,
-          types: ["bun"],
-        },
-      },
-      null,
-      2,
-    ),
-  )
+  // patchmark plus its CommonMark/GFM spec tests; the spec package is vendored in the fixture.
+  Bun.spawnSync(["cp", "-R", `${root}/local-ai/bench/fixture/.`, repo])
+  await mkdir(`${repo}/node_modules`, { recursive: true })
+  Bun.spawnSync(["mv", `${repo}/vendor/commonmark-spec`, `${repo}/node_modules/commonmark-spec`])
+  await Bun.write(`${repo}/.gitignore`, "node_modules/\n")
   // Seed the bug, then commit it as the baseline so diffLines measures only the model's edits.
   const file = `${repo}/${task.file}`
   const text = await Bun.file(file).text()
@@ -162,7 +146,7 @@ async function runCell(arm: string, task: Task, run: number): Promise<Row> {
     code: p.tool === "execute" ? String(p.state?.input?.code ?? "").slice(0, 160) : undefined,
   }))
 
-  const testsPass = Bun.spawnSync(["bun", "test", "test/patchmark.test.ts"], { cwd: repo }).exitCode === 0
+  const testsPass = Bun.spawnSync(["bun", "test"], { cwd: repo }).exitCode === 0
   const testUntouched = Bun.spawnSync(["git", "diff", "--quiet", "HEAD", "--", "test"], { cwd: repo }).exitCode === 0
   const numstat = Bun.spawnSync(["git", "diff", "HEAD", "--numstat", "--", "src"], { cwd: repo }).stdout.toString()
   const diffLines = numstat
