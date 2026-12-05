@@ -85,6 +85,13 @@ The first request grew to 5,599 tokens (+284 for `zhao.md`); `budget/after-confi
 - **C/newfn: regression from this change.** The instructions header renders `Instructions from: <worktree>/local-ai/config/zhao.md`, and the model took that worktree path as the project. It then searched the whole opencode repo for `math.ts` with shell and find. Fix: serve `zhao.md` via `~/.config/opencode-local/zhao.md` (a symlink to the tracked file) so no project-like path leaks.
 - B no longer wastes calls on absent Zhao tools (3–4 steps).
 
+> **Validity caveat for every A/B/C round above and below (found 2026-12-04 17:55).** `opencode run`
+> without `--standalone` reuses the dev channel's shared background service (`~/.local/state/opencode/service-local.json`).
+> That service keeps the `OPENCODE_CONFIG_DIR` of whichever run started it. Within one sweep, arms could therefore run
+> on another arm's config. This was proven in the bench dry run: arm B, which has no Zhao, reached a live Zhao server.
+> Per-arm *differences* in these rounds are unreliable; per-run mechanics (silent previews, path leak) still hold.
+> Fixed in f18918ca7e (`--standalone` per cell). Rerun A/B/C if the arm comparison matters.
+
 ## Round 3: config served from `~/.config/opencode-local` (commit 5b1978e693), 2 runs per cell
 
 The prompt no longer contains any repo path; the first request is 5,539 tokens. `abc-results.json` (v2 kept in `abc-results-v2.json`).
