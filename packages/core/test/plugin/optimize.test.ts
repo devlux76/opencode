@@ -20,6 +20,7 @@ import PROMPT_GPT_6_2 from "../../src/plugin/system-prompt/gpt-6.2.txt"
 import PROMPT_ASTRA from "../../src/plugin/system-prompt/gpt-astra.txt"
 import PROMPT_TRINITY from "../../src/plugin/system-prompt/trinity.txt"
 import PROMPT_ANTHROPIC from "../../src/plugin/system-prompt/anthropic.txt"
+import PROMPT_SMALL from "../../src/plugin/system-prompt/small.txt"
 
 const it = testEffect(PluginTestLayer)
 const fallback = SessionSystemPrompt.make([])
@@ -209,6 +210,36 @@ describe("OptimizePlugin", () => {
         },
         { discard: true },
       )
+    }),
+  )
+
+  it.effect("uses only the small prompt for local-provider models, whatever their window", () =>
+    Effect.gen(function* () {
+      const catalog = yield* Provider.Service
+      const hooks = yield* PluginHooks.Service
+      const pluginHost = yield* makeHost
+      yield* catalog.transform((editor) => {
+        editor.models.update(Provider.ID.make("omlx"), Model.ID.make("Qwen3.5-9B-MLX-4bit"), (model) => {
+          model.limit.context = 108_544
+        })
+        editor.models.update(Provider.ID.make("test"), Model.ID.make("big-model"), (model) => {
+          model.limit.context = 108_544
+        })
+      })
+      yield* Effect.forEach(OptimizePlugin.Plugins, (plugin) => plugin.effect(pluginHost), { discard: true })
+      const local = {
+        ...context("Qwen3.5-9B-MLX-4bit"),
+        model: Model.Ref.make({ providerID: Provider.ID.make("omlx"), id: Model.ID.make("Qwen3.5-9B-MLX-4bit") }),
+      }
+      const remote = context("big-model")
+
+      yield* hooks.trigger("session", "context", local)
+      yield* hooks.trigger("session", "context", remote)
+
+      expect(local.system.map((part) => part.text)).toEqual([
+        SessionSystemPrompt.render(PROMPT_SMALL, Object.keys(local.tools)),
+      ])
+      expect(remote.system[0]?.text).toBe(fallback)
     }),
   )
 

@@ -5,6 +5,7 @@ import type { SessionHooks } from "@opencode/plugin/effect/session"
 import { Model } from "@opencode/schema/model"
 import { Effect } from "effect"
 import { SessionSystemPrompt } from "../session/system-prompt.js"
+import { SMALL_WINDOW } from "../tool/model-policy.js"
 
 import PROMPT_GPT from "./system-prompt/gpt.txt"
 import PROMPT_GPT_6_2 from "./system-prompt/gpt-6.2.txt"
@@ -14,15 +15,7 @@ import PROMPT_TRINITY from "./system-prompt/trinity.txt"
 import PROMPT_ANTHROPIC from "./system-prompt/anthropic.txt"
 import PROMPT_SMALL from "./system-prompt/small.txt"
 
-const GPT_6_2 = [
-  "gpt-6.2",
-  "gpt-6-2",
-  "gpt-62",
-  "gpt-latest",
-  "gpt-sol-latest",
-  "gpt-astra-latest",
-  "gpt-terra-latest",
-]
+const GPT_6_2 = ["gpt-6.2", "gpt-6-2", "gpt-62", "gpt-latest", "gpt-sol-latest", "gpt-astra-latest", "gpt-terra-latest"]
 
 export const OpenAIPlugin = make("opencode.prompt.openai", (model) => {
   const id = model.id.toLowerCase()
@@ -51,9 +44,13 @@ export const MetaPlugin = make(
   "append",
 )
 
-// local-ai: matched on window size, not model id, so any small local model gets it.
+// local-ai: the only prompt for local providers, whatever their window, and for any small-window model.
+// Matched on provider and window size, not model id, so any local model gets it.
+const LOCAL_PROVIDERS = new Set(["omlx", "vllm"])
 export const SmallPlugin = make("opencode.prompt.small", (model) =>
-  model.limit.context > 0 && model.limit.context <= 65_536 ? PROMPT_SMALL : undefined,
+  LOCAL_PROVIDERS.has(model.providerID) || (model.limit.context > 0 && model.limit.context <= SMALL_WINDOW)
+    ? PROMPT_SMALL
+    : undefined,
 )
 
 export const Plugins = [OpenAIPlugin, AnthropicPlugin, ArceePlugin, MetaPlugin, SmallPlugin] as const
