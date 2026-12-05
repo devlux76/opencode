@@ -50,7 +50,14 @@ const model = "omlx/Qwen3.5-9B-MLX-4bit"
 
 const base = (await Bun.file(new URL("./config/opencode.json", import.meta.url)).json()) as Config
 // ZHAO_MCP_URL points the Zhao arms at another server (e.g. a v2 build) without touching the shared one.
-if (Bun.env.ZHAO_MCP_URL) (base.mcp.servers.zhao as { url: string }).url = Bun.env.ZHAO_MCP_URL
+if (Bun.env.ZHAO_MCP_URL) {
+  const zhao = base.mcp.servers.zhao as { url: string; pinned: string[]; protocol: string }
+  zhao.url = Bun.env.ZHAO_MCP_URL
+  // Zhao keeps the active repo per MCP session; the stateless 2026-07-28 revision has none, so it forgets activation.
+  zhao.protocol = "legacy"
+  // v2 servers offer trail; pin it so the model can ask for another reading list.
+  zhao.pinned = [...zhao.pinned, "trail"]
+}
 const subagentOnly: Rule[] = [{ action: "subagent", resource: "*", effect: "deny" }]
 const modelEntry = (base.providers as { omlx: { models: Record<string, { body: Record<string, unknown> }> } }).omlx
   .models[model.slice(model.indexOf("/") + 1)]
