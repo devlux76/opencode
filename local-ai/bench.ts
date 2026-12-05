@@ -43,10 +43,15 @@ const sampling: Record<string, Record<string, number>> = {
   coding: { temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 0, repetition_penalty: 1 },
 }
 if (!sampling[profile]) throw new Error(`unknown profile: ${profile}`)
-const suffix = profile === "default" ? "" : `-${profile}`
+const defaultModel = "omlx/Qwen3.5-9B-MLX-4bit"
+// BENCH_MODEL benches another oMLX model from config/opencode.json; its results get their own files.
+const model = Bun.env.BENCH_MODEL ?? defaultModel
+const suffix = [
+  model === defaultModel ? "" : `-${model.slice(model.indexOf("/") + 1)}`,
+  profile === "default" ? "" : `-${profile}`,
+].join("")
 const root = resolve(import.meta.dir, "..")
 const repo = `${scratch}/bench-run`
-const model = "omlx/Qwen3.5-9B-MLX-4bit"
 
 const base = (await Bun.file(new URL("./config/opencode.json", import.meta.url)).json()) as Config
 // ZHAO_MCP_URL points the Zhao arms at another server (e.g. a v2 build) without touching the shared one.
