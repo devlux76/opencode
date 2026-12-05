@@ -158,7 +158,8 @@ async function runCell(arm: string, task: Task, run: number): Promise<Row> {
   // Drain stdout concurrently so a full pipe cannot block the child before the deadline.
   const stdout = new Response(proc.stdout).text()
   const deadline = Promise.withResolvers<boolean>()
-  const timer = setTimeout(() => deadline.resolve(true), 900_000)
+  // BENCH_TIMEOUT_S widens the per-cell limit when oMLX is shared with other work.
+  const timer = setTimeout(() => deadline.resolve(true), Number(Bun.env.BENCH_TIMEOUT_S ?? 900) * 1000)
   const timedOut = await Promise.race([proc.exited.then(() => false), deadline.promise])
   clearTimeout(timer)
   if (timedOut) proc.kill()
