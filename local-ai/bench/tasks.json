@@ -1,0 +1,58 @@
+[
+  {
+    "id": "m01",
+    "file": "src/inline.ts",
+    "find": "closer.numdelims >= 2 && op.numdelims >= 2",
+    "replace": "closer.numdelims > 2 && op.numdelims >= 2",
+    "prompt": "`bun test` fails in this repository (patchmark, a streaming Markdown parser written in TypeScript).\n\nFailing tests:\n- patchmark streaming parser > heals incomplete emphasis, code spans, and links on the streaming tail\n- CommonMark 0.31.2 + GFM spec compliance > passes all 652 CommonMark 0.31.2 spec examples (100%)\n- CommonMark 0.31.2 + GFM spec compliance > passes all 24 GFM spec examples (tables, task lists, strikethrough, autolinks)\n- CommonMark 0.31.2 + GFM spec compliance > streaming invariance: 1-char, seeded random, and token chunking across all 652 CommonMark + 24 GFM + transcripts\n\nFirst failure output:\n```\n56 |     expect(renderBlocksToHtml(f1.blocks)).toBe(\"<p>Hello <strong>world</strong></p>\\n\")\n                                               ^\nerror: expect(received).toBe(expected)\n\n- \"<p>Hello <strong>world</strong></p>\n+ \"<p>Hello <em><em>world</em></em></p>\n  \"\n\n- Expected  - 1\n+ Received  + 1\n\n      at <anonymous> (./test/patchmark.test.ts:56:43)\n(fail) patchmark streaming parser > heals incomplete emphasis, code spans, and links on the streaming tail [0.15ms]\n\ntest/commonmark-spec.test.ts:\n103 |       if (got !== want) {\n104 |         failures.push({ example: ex.example, section: ex.section, markdown: md, got, want })\n105 |       }\n```\n\nFind and fix the bug in src/. Do not change anything under test/. Then reply with one sentence describing the fix."
+  },
+  {
+    "id": "m02",
+    "file": "src/inline.ts",
+    "find": "reEscapable.test(subj.charAt(this.pos))",
+    "replace": "reEscapable.test(subj.charAt(this.pos - 1))",
+    "prompt": "`bun test` fails in this repository (patchmark, a streaming Markdown parser written in TypeScript).\n\nFailing tests:\n- CommonMark 0.31.2 + GFM spec compliance > passes all 652 CommonMark 0.31.2 spec examples (100%)\n- CommonMark 0.31.2 + GFM spec compliance > streaming invariance: 1-char, seeded random, and token chunking across all 652 CommonMark + 24 GFM + transcripts\n\nFirst failure output:\n```\n108 |     expect(failures).toEqual([])\n                           ^\nerror: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"example\": undefined,\n+     \"got\": \n+ \"<p>\tAa 3φ«</p>\n+ \"\n+ ,\n+     \"markdown\": \n+ \"\\\t\\A\\a\\ \\3\\φ\\«\n+ \"\n+ ,\n+     \"section\": \"Backslash escapes\",\n+     \"want\": \n```\n\nFind and fix the bug in src/. Do not change anything under test/. Then reply with one sentence describing the fix."
+  },
+  {
+    "id": "m03",
+    "file": "src/blocks.ts",
+    "find": "return backslashes % 2 === 1",
+    "replace": "return backslashes % 2 === 0",
+    "prompt": "`bun test` fails in this repository (patchmark, a streaming Markdown parser written in TypeScript).\n\nFailing tests:\n- CommonMark 0.31.2 + GFM spec compliance > passes all 24 GFM spec examples (tables, task lists, strikethrough, autolinks)\n- CommonMark 0.31.2 + GFM spec compliance > streaming invariance: 1-char, seeded random, and token chunking across all 652 CommonMark + 24 GFM + transcripts\n\nFirst failure output:\n```\n125 |     expect(failures).toEqual([])\n                           ^\nerror: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"example\": 198,\n+     \"got\": \n+ \"<table>\n+ <thead>\n+ <tr>\n+ <th>foo</th>\n+ <th>bar</th>\n+ <th></th>\n+ </tr>\n+ </thead>\n+ <tbody>\n```\n\nFind and fix the bug in src/. Do not change anything under test/. Then reply with one sentence describing the fix."
+  },
+  {
+    "id": "m04",
+    "file": "src/blocks.ts",
+    "find": "return count >= 3",
+    "replace": "return count >= 4",
+    "prompt": "`bun test` fails in this repository (patchmark, a streaming Markdown parser written in TypeScript).\n\nFailing tests:\n- patchmark streaming parser > omits reference-only paragraphs before a thematic break and patches ref changes on rebuild\n- CommonMark 0.31.2 + GFM spec compliance > passes all 652 CommonMark 0.31.2 spec examples (100%)\n- CommonMark 0.31.2 + GFM spec compliance > streaming invariance: 1-char, seeded random, and token chunking across all 652 CommonMark + 24 GFM + transcripts\n\nFirst failure output:\n```\n213 |     expect(renderBlocksToHtml(first.blocks)).toBe('<p><a href=\"/one\">x</a></p>\\n<p>Other</p>\\n<hr />\\n')\n                                                   ^\nerror: expect(received).toBe(expected)\n\n@@ -2,3 +2,3 @@\n  <p>Other</p>\n- <hr />\n+ <p>---</p>\n  \"\n\n- Expected  - 1\n+ Received  + 1\n\n      at <anonymous> (./test/patchmark.test.ts:213:46)\n(fail) patchmark streaming parser > omits reference-only paragraphs before a thematic break and patches ref changes on rebuild [0.20ms]\n\ntest/commonmark-spec.test.ts:\n103 |       if (got !== want) {\n```\n\nFind and fix the bug in src/. Do not change anything under test/. Then reply with one sentence describing the fix."
+  },
+  {
+    "id": "m05",
+    "file": "src/html.ts",
+    "find": ".replace(/>/g, \"&gt;\")",
+    "replace": ".replace(/>/g, \"&gt\")",
+    "prompt": "`bun test` fails in this repository (patchmark, a streaming Markdown parser written in TypeScript).\n\nFailing tests:\n- CommonMark 0.31.2 + GFM spec compliance > passes all 652 CommonMark 0.31.2 spec examples (100%)\n- CommonMark 0.31.2 + GFM spec compliance > streaming invariance: 1-char, seeded random, and token chunking across all 652 CommonMark + 24 GFM + transcripts\n\nFirst failure output:\n```\n108 |     expect(failures).toEqual([])\n                           ^\nerror: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"example\": undefined,\n+     \"got\": \n+ \"<p>!&quot;#$%&amp;'()*+,-./:;&lt;=&gt?@[\\]^_`{|}~</p>\n+ \"\n+ ,\n+     \"markdown\": \n+ \"\\!\\\"\\#\\$\\%\\&\\'\\(\\)\\*\\+\\,\\-\\.\\/\\:\\;\\<\\=\\>\\?\\@\\[\\\\\\]\\^\\_\\`\\{\\|\\}\\~\n+ \"\n+ ,\n+     \"section\": \"Backslash escapes\",\n+     \"want\": \n```\n\nFind and fix the bug in src/. Do not change anything under test/. Then reply with one sentence describing the fix."
+  },
+  {
+    "id": "m06",
+    "file": "src/html.ts",
+    "find": "if (!/[&<>\"]/.test(text)) return text",
+    "replace": "if (!/[&<>]/.test(text)) return text",
+    "prompt": "`bun test` fails in this repository (patchmark, a streaming Markdown parser written in TypeScript).\n\nFailing tests:\n- CommonMark 0.31.2 + GFM spec compliance > passes all 652 CommonMark 0.31.2 spec examples (100%)\n- CommonMark 0.31.2 + GFM spec compliance > streaming invariance: 1-char, seeded random, and token chunking across all 652 CommonMark + 24 GFM + transcripts\n\nFirst failure output:\n```\n108 |     expect(failures).toEqual([])\n                           ^\nerror: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"example\": undefined,\n+     \"got\": \n+ \"<p>\" ആ ಫ</p>\n+ \"\n+ ,\n+     \"markdown\": \n+ \"&#X22; &#XD06; &#xcab;\n+ \"\n+ ,\n+     \"section\": \"Entity and numeric character references\",\n+     \"want\": \n```\n\nFind and fix the bug in src/. Do not change anything under test/. Then reply with one sentence describing the fix."
+  },
+  {
+    "id": "m07",
+    "file": "src/stream.ts",
+    "find": "return cell.includes(\"\\\\|\")",
+    "replace": "return cell.includes(\"\\\\\\\\|\")",
+    "prompt": "`bun test` fails in this repository (patchmark, a streaming Markdown parser written in TypeScript).\n\nFailing tests:\n- CommonMark 0.31.2 + GFM spec compliance > passes all 24 GFM spec examples (tables, task lists, strikethrough, autolinks)\n- CommonMark 0.31.2 + GFM spec compliance > streaming invariance: 1-char, seeded random, and token chunking across all 652 CommonMark + 24 GFM + transcripts\n\nFirst failure output:\n```\n125 |     expect(failures).toEqual([])\n                           ^\nerror: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"example\": 200,\n+     \"got\": \n+ \"<table>\n+ <thead>\n+ <tr>\n+ <th>f|oo</th>\n+ </tr>\n+ </thead>\n+ <tbody>\n+ <tr>\n+ <td>b <code>\\|</code> az</td>\n```\n\nFind and fix the bug in src/. Do not change anything under test/. Then reply with one sentence describing the fix."
+  },
+  {
+    "id": "m08",
+    "file": "src/stream.ts",
+    "find": "balance += m[1] ? -1 : 1",
+    "replace": "balance += m[1] ? 1 : -1",
+    "prompt": "`bun test` fails in this repository (patchmark, a streaming Markdown parser written in TypeScript).\n\nFailing tests:\n- patchmark streaming parser > groupHtmlBlocks keeps multi-block <details> disclosures in one display block\n\nFirst failure output:\n```\n204 |     expect(done.blocks).toHaveLength(2)\n                              ^\nerror: expect(received).toHaveLength(expected)\n\nExpected length: 2\nReceived length: 4\n\n      at <anonymous> (./test/patchmark.test.ts:204:25)\n(fail) patchmark streaming parser > groupHtmlBlocks keeps multi-block <details> disclosures in one display block [0.28ms]\n\n 15 pass\n 1 fail\n 65235 expect() calls\nRan 16 tests across 2 files. [83.00ms]\n\n```\n\nFind and fix the bug in src/. Do not change anything under test/. Then reply with one sentence describing the fix."
+  }
+]
