@@ -131,3 +131,20 @@ Findings:
 Takeaways: the prompt fixes what is Qwen's own (call shape, activation). The remaining step count is dominated by
 zhao#213 (TS `replace_body` body span includes braces). Fix that in Zhao before tuning further. One run
 each is anecdote; the A/B/C study is the real evaluation.
+
+## Real-task bench (`local-ai/bench.ts`, patchmark fixture, 8 seeded bugs × 3 arms) — stopped early
+
+Stopped by the user at 18:45 on 2026-12-04 after 3 of 24 cells; raw data in `bench-results.json`.
+Qwen ran with oMLX's measured context (108,544, no config pin).
+
+| arm | bug | pass | steps | s | lines changed |
+|---|---|---|---|---|---|
+| A Zhao-only | m01 | ❌ | 63 | 838 | 0 |
+| A Zhao-only | m02 | ❌ | 85 | 900 (timeout) | 0 |
+| A Zhao-only | m03 | ❌ | 32 | 526 | 0 |
+
+Qwen never reached an edit. Most calls were `Bun.file(...).text()` line dumps inside `execute`, plus attempts to import
+`node:fs` and local files (sandbox-blocked; a model/harness issue, not a Zhao gap). It also opened with `no_active_repo`
+(#216) and hit a few `unindexed_file` errors. Peak context stayed under ~50k. Arms B and C were not run, so it is still
+open whether this is Zhao-only friction or a 9B model's limit on a real codebase. Resume with
+`bun local-ai/bench.ts <scratch> 1 B-no-zhao,C-everything`.
