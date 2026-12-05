@@ -105,7 +105,8 @@ async function runCell(arm: string, task: Task, run: number): Promise<Row> {
   await resetRepo()
   const started = performance.now()
   const proc = Bun.spawn(
-    ["bun", "run", "--cwd", resolve(root, "packages/cli"), "src/index.ts", "run", "--format", "json", "-m", model, task.prompt],
+    // --standalone: a private server per run, so each arm's OPENCODE_CONFIG_DIR is really used (a shared service keeps the first run's config).
+    ["bun", "run", "--cwd", resolve(root, "packages/cli"), "src/index.ts", "run", "--standalone", "--format", "json", "-m", model, task.prompt],
     {
       env: { ...process.env, OPENCODE_CONFIG_DIR: `${scratch}/abc-config/${arm}`, OPENCODE_RUN_DIR: repo },
       stdout: "pipe",
