@@ -147,4 +147,4 @@ Qwen never reached an edit. Most calls were `Bun.file(...).text()` line dumps in
 `node:fs` and local files (sandbox-blocked; a model/harness issue, not a Zhao gap). It also opened with `no_active_repo`
 (#216) and hit a few `unindexed_file` errors. Peak context stayed under ~50k. Arms B and C were not run, so it is still
 open whether this is Zhao-only friction or a 9B model's limit on a real codebase. Resume with
-`bun local-ai/bench.ts <scratch> 1 B-no-zhao,C-everything`.
+`bun local-ai/bench.ts <scratch> 1 B,C`.
