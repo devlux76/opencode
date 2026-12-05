@@ -28,6 +28,19 @@ audited by `local-ai/zhao-audit.py report <subagents-dir>`. Each failure is clas
 | G15 | **Preview-by-default fails silently for small models.** Qwen3.5-9B called `insert_adjacent` without `apply: true`, read the unchanged file, and reported success, so the A/B/C cell failed with no error. In another run it invented `tools.zhao.apply({ batch_id })` to commit a preview. The preview result should say "nothing written" and how to commit; or offer a per-session apply-by-default. | A/B/C study, A-zhao-only/newfn and /param | #217 |
 | G6 | No way to read a non-code text file (`system.txt` prompt templates, JSON config, `.md`), even though `text_edit`/`create_file` can write them. | expected; workers avoided it | #211 |
 
+## Zhao fixing itself (2026-12-04, PR devlux76/zhao#218 for #213 + #211)
+
+Non-Claude agents restricted to Zhao (opencode `zhao-only` agent, Command Code + Zhao plugin):
+
+| role | model | calls | text_edit | notes |
+|---|---|---|---|---|
+| plan | qwencloud/auto | 146 | 0 | Used `create_file(apply=false)` collision errors as a file-exists probe (no listing tool). Couldn't read `mcp_docs.py`, module constants or `.md` (#211, #208), and couldn't grep literals (#210). It guessed a fixture name it couldn't see, which broke 16 tests. |
+| implement | qwencloud/deepseek-v4.1-flash-1017 | ~290 (stopped at the 17:00 cutoff) | **166** | Nearly every source change was module-level code, imports, constants or docs. On Python, Zhao's own symbol tools cover only `def`/`class` bodies (#208). |
+| finish | opencode-go/iceman-contributor-free | 69 | 17 | Tool-set wiring in test constants (#208). |
+| test fix | Command Code `stealth/glyph-cluster:free` | 4 | 0 | `inspect` → `replace_body` → `diagnostics`; 23 s. |
+
+The finding: on Zhao's own Python codebase, **#208 (module-level code is not addressable) is the dominant cause of `text_edit` fallback**, ahead of every other gap. Fixing #211 (now `read`) removes the blind spots, but not the edit fallback.
+
 ## Model-choice failures
 
 | # | worker task | tool reached for | Zhao tool that would have worked |
