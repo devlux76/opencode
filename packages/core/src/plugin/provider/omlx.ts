@@ -1,4 +1,4 @@
-import { Effect, Schema } from "effect"
+import { Effect, Option, Schema } from "effect"
 import { createLocalProviderPlugin } from "./local.js"
 
 const providerID = "omlx"
@@ -8,14 +8,27 @@ const RemoteModel = Schema.Struct({
   owned_by: Schema.String,
   max_model_len: Schema.NullOr(Schema.Int),
   model_type: Schema.optional(Schema.String),
+  max_context_window: Schema.optional(Schema.NullOr(Schema.Int)),
 })
 
 const Response = Schema.Struct({ data: Schema.Array(RemoteModel) })
 
-// oMLX currently advertises the architectural max_model_len (e.g. 262144), not what this
-// machine supports; cap it until oMLX reports the supported context. Override with
-// OPENCODE_OMLX_CONTEXT_CAP (0 = trust oMLX). A per-model config `limit.context` still wins
-// (it is overlaid after discovery).
+// oMLX's admin model list carries each model's Context Window setting, which its context
+// benchmark writes with the measured value. Unset means unmeasured.
+const AdminResponse = Schema.Struct({
+  models: Schema.Array(
+    Schema.Struct({
+      id: Schema.String,
+      settings: Schema.optional(Schema.Struct({ max_context_window: Schema.optional(Schema.NullOr(Schema.Int)) })),
+    }),
+  ),
+})
+
+// oMLX's max_model_len is the architectural maximum (e.g. 262144) unless the model has a
+// measured/configured Context Window (admin `settings.max_context_window`), which is trusted
+// as-is. Unmeasured models are capped until benchmarked. Override the cap with
+// OPENCODE_OMLX_CONTEXT_CAP (0 = trust max_model_len). A per-model config `limit.context` still
+// wins (it is overlaid after discovery).
 export const OMLX_DEFAULT_CONTEXT_CAP = 32_768
 
 export const selectModels = (data: ReadonlyArray<Schema.Schema.Type<typeof RemoteModel>>) =>
@@ -34,7 +47,9 @@ export const toModel = (item: Schema.Schema.Type<typeof RemoteModel>) => {
     id: item.id,
     tools: true,
     vision: item.model_type === "vlm",
-    context: cap === 0 ? (item.max_model_len ?? undefined) : Math.min(item.max_model_len ?? cap, cap),
+    context:
+      item.max_context_window ??
+      (cap === 0 ? (item.max_model_len ?? undefined) : Math.min(item.max_model_len ?? cap, cap)),
   }
 }
 
@@ -48,7 +63,18 @@ export const make = createLocalProviderPlugin<Schema.Schema.Type<typeof RemoteMo
     Effect.gen(function* () {
       yield* client.get("/health")
       const response = yield* client.getJson("/v1/models", Response)
-      return selectModels(response.data)
+      // Optional: older oMLX builds or a locked admin API just leave every model unmeasured.
+      const admin = yield* client.getJson("/admin/api/models", AdminResponse).pipe(Effect.option)
+      const measured = new Map(
+        Option.match(admin, {
+          onNone: () => [],
+          onSome: (value) => value.models.map((model) => [model.id, model.settings?.max_context_window] as const),
+        }),
+      )
+      return selectModels(response.data).map((model) => ({
+        ...model,
+        max_context_window: measured.get(model.id) ?? model.max_context_window,
+      }))
     }),
   model: toModel,
 })

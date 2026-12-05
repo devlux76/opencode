@@ -20,6 +20,14 @@ describe("omlx provider", () => {
     expect(toModel({ ...base, id: "small", max_model_len: 14336 }).context).toBe(14336)
   })
 
+  test("toModel trusts a measured context window over the cap", () => {
+    expect(toModel({ ...base, id: "qwen", max_model_len: 108544, max_context_window: 108544 }).context).toBe(108544)
+    expect(toModel({ ...base, id: "lfm", max_model_len: 262144, max_context_window: 131072 }).context).toBe(131072)
+    expect(toModel({ ...base, id: "unmeasured", max_model_len: 262144, max_context_window: null }).context).toBe(
+      OMLX_DEFAULT_CONTEXT_CAP,
+    )
+  })
+
   test("toModel falls back to the cap when the advertised length is null", () => {
     expect(toModel({ ...base, id: "unknown", max_model_len: null }).context).toBe(OMLX_DEFAULT_CONTEXT_CAP)
   })
