@@ -35,6 +35,8 @@ export const registry = {
     "Offer Sign in with Google (AI Ultra), which runs Gemini models on the user's Google AI plan instead of an API key.",
   browser_stream_tunnel:
     "Stream remote desktop browser TCP traffic over one prewarmed, ticket-authenticated binary WebSocket per live browser attachment instead of per-chunk RPC.",
+  zhao_trail:
+    "On a session's first model call, activate the session's repo in the zhao MCP server and add the code its trail tool picks for the first user message to the context.",
 } as const satisfies Record<string, string>
 export type Key = keyof typeof registry
 

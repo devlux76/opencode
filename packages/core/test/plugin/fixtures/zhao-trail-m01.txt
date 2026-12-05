@@ -1,0 +1,31 @@
+`bun test` fails in this repository (patchmark, a streaming Markdown parser written in TypeScript).
+
+Failing tests:
+- patchmark streaming parser > heals incomplete emphasis, code spans, and links on the streaming tail
+- CommonMark 0.31.2 + GFM spec compliance > passes all 652 CommonMark 0.31.2 spec examples (100%)
+- CommonMark 0.31.2 + GFM spec compliance > passes all 24 GFM spec examples (tables, task lists, strikethrough, autolinks)
+- CommonMark 0.31.2 + GFM spec compliance > streaming invariance: 1-char, seeded random, and token chunking across all 652 CommonMark + 24 GFM + transcripts
+
+First failure output:
+```
+56 |     expect(renderBlocksToHtml(f1.blocks)).toBe("<p>Hello <strong>world</strong></p>\n")
+                                               ^
+error: expect(received).toBe(expected)
+
+- "<p>Hello <strong>world</strong></p>
++ "<p>Hello <em><em>world</em></em></p>
+  "
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (./test/patchmark.test.ts:56:43)
+(fail) patchmark streaming parser > heals incomplete emphasis, code spans, and links on the streaming tail [0.15ms]
+
+test/commonmark-spec.test.ts:
+103 |       if (got !== want) {
+104 |         failures.push({ example: ex.example, section: ex.section, markdown: md, got, want })
+105 |       }
+```
+
+Find and fix the bug in src/. Do not change anything under test/. Then reply with one sentence describing the fix.
