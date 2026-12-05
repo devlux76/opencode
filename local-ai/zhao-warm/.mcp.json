@@ -1,0 +1,1 @@
+{"mcpServers":{"zhao":{"command":"bun","args":["${CLAUDE_PLUGIN_ROOT}/scripts/zhao-warm.ts","bridge"]}}}
