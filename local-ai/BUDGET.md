@@ -145,7 +145,7 @@ Exact settings for this run (snapshot in `bench-settings.json`; later runs write
 | opencode | `11c6000075`, `run --standalone`, per-arm config from `config/opencode.json` | harness |
 | server | oMLX 0.8.5 on Apple M5, 16 GB | host |
 | context window | 108,544 | oMLX model setting (measured) |
-| max output | 4,096 | opencode `limit.output` |
+| max output | 32,768 | oMLX global `max_tokens`; opencode's `limit.output` (4,096) is not sent as `max_tokens` (verified by capture) |
 | thinking | off (`enable_thinking: false`, also in `chat_template_kwargs`) | opencode request body |
 | temperature | **1.0** | oMLX global default; the model setting is unset and opencode sends none |
 | top_p / top_k | 0.95 / 20 | oMLX model setting |

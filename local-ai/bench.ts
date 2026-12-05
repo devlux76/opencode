@@ -1,7 +1,7 @@
 import { mkdir, rm } from "node:fs/promises"
 import { resolve } from "node:path"
 
-// Usage: bun local-ai/bench.ts <scratchDir> [runsPerCell=1] [arms=A,B,C] [taskIds=all]
+// Usage: bun local-ai/bench.ts <scratchDir> [runsPerCell=1] [arms=A,B,C] [taskIds=all] [profile=default|coding]
 
 type Rule = { action: string; resource: string; effect: string }
 type Config = { permissions: Rule[]; mcp: { servers: Record<string, unknown> } } & Record<string, unknown>
@@ -35,12 +35,24 @@ const scratch = resolve(Bun.argv[2])
 const runsPerCell = Number(Bun.argv[3] ?? 1)
 const armPrefixes = (Bun.argv[4] ?? "A,B,C").split(",")
 const taskIds = (Bun.argv[5] ?? "all").split(",")
+const profile = Bun.argv[6] ?? "default"
+// Qwen's recommended sampling for precise coding (model card: "Thinking mode for precise coding tasks").
+// Sent in the request body; "default" sends no sampling and leaves it to oMLX's settings.
+const sampling: Record<string, Record<string, number>> = {
+  default: {},
+  coding: { temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 0, repetition_penalty: 1 },
+}
+if (!sampling[profile]) throw new Error(`unknown profile: ${profile}`)
+const suffix = profile === "default" ? "" : `-${profile}`
 const root = resolve(import.meta.dir, "..")
 const repo = `${scratch}/bench-run`
 const model = "omlx/Qwen3.5-9B-MLX-4bit"
 
 const base = (await Bun.file(new URL("./config/opencode.json", import.meta.url)).json()) as Config
 const subagentOnly: Rule[] = [{ action: "subagent", resource: "*", effect: "deny" }]
+const modelEntry = (base.providers as { omlx: { models: Record<string, { body: Record<string, unknown> }> } }).omlx
+  .models[model.slice(model.indexOf("/") + 1)]
+modelEntry.body = { ...modelEntry.body, ...sampling[profile] }
 const derive = (edit: (c: Config) => void) => {
   const c = structuredClone(base)
   edit(c)
@@ -194,18 +206,20 @@ async function runCell(arm: string, task: Task, run: number): Promise<Row> {
 
 // Record the exact sampling/serving settings next to the results: oMLX's per-model settings override its
 // global sampling defaults, and opencode sends no sampling parameters of its own for oMLX models.
-const omlx = Bun.env.OPENCODE_OMLX_ORIGIN ?? "http://127.0.0.1:8000"
+// Real oMLX even in capture mode: the capture stub does not serve the admin API.
+const omlx = Bun.env.OMLX_ORIGIN ?? "http://127.0.0.1:8000"
 const modelID = model.slice(model.indexOf("/") + 1)
 const adminModels = (await fetch(`${omlx}/admin/api/models`).then((r) => r.json())) as {
   models: { id: string }[]
 }
 await Bun.write(
-  resolve(root, "local-ai/bench-settings.json"),
+  resolve(root, `local-ai/bench-settings${suffix}.json`),
   JSON.stringify(
     {
       capturedAt: new Date().toISOString(),
       opencodeCommit: Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: root }).stdout.toString().trim(),
       model,
+      profile,
       armConfigs: arms,
       omlxModel: adminModels.models.find((m) => m.id === modelID),
       // Only the sampling section: the rest of global-settings includes auth and network config.
@@ -224,7 +238,7 @@ for (const arm of selectedArms) {
     for (let run = 1; run <= runsPerCell; run++) {
       console.log(`\n== ${arm} | ${task.id} | run ${run}`)
       rows.push(await runCell(arm, task, run))
-      await Bun.write(resolve(root, "local-ai/bench-results.json"), JSON.stringify(rows, null, 2))
+      await Bun.write(resolve(root, `local-ai/bench-results${suffix}.json`), JSON.stringify(rows, null, 2))
     }
   }
 }
