@@ -137,6 +137,27 @@ each is anecdote; the A/B/C study is the real evaluation.
 Stopped by the user at 18:45 on 2026-12-04 after 3 of 24 cells; raw data in `bench-results.json`.
 Qwen ran with oMLX's measured context (108,544, no config pin).
 
+Exact settings for this run (snapshot in `bench-settings.json`; later runs write it automatically at start):
+
+| setting | value | source |
+|---|---|---|
+| model | `omlx/Qwen3.5-9B-MLX-4bit` (mlx-community, 4-bit affine, group size 64) | `bench.ts` |
+| opencode | `11c6000075`, `run --standalone`, per-arm config from `config/opencode.json` | harness |
+| server | oMLX 0.8.5 on Apple M5, 16 GB | host |
+| context window | 108,544 | oMLX model setting (measured) |
+| max output | 4,096 | opencode `limit.output` |
+| thinking | off (`enable_thinking: false`, also in `chat_template_kwargs`) | opencode request body |
+| temperature | **1.0** | oMLX global default; the model setting is unset and opencode sends none |
+| top_p / top_k | 0.95 / 20 | oMLX model setting |
+| repetition penalty | 1.0 | oMLX global default |
+| min_p, presence penalty | unset | — |
+| DFlash, MTP, TurboQuant KV, ANE prefill | off | oMLX model setting |
+| per-cell timeout | 900 s | `bench.ts` |
+
+Two consequences: temperature 1.0 is high for tool-calling, and at 108,544 context the window is above the 65,536
+small-model threshold, so neither `small.txt` nor small-window tool hiding was active. Earlier rounds ran at the 32k
+cap and had both. Pin temperature and context before comparing these numbers with the A/B/C rounds.
+
 | arm | bug | pass | steps | s | lines changed |
 |---|---|---|---|---|---|
 | A Zhao-only | m01 | ❌ | 63 | 838 | 0 |

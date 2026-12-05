@@ -29,7 +29,8 @@ type Row = {
   calls: { tool: string; code?: string }[]
 }
 
-if (!Bun.argv[2]) throw new Error("usage: bun local-ai/bench.ts <scratchDir> [runsPerCell=1] [arms=A,B,C] [taskIds=all]")
+if (!Bun.argv[2])
+  throw new Error("usage: bun local-ai/bench.ts <scratchDir> [runsPerCell=1] [arms=A,B,C] [taskIds=all]")
 const scratch = resolve(Bun.argv[2])
 const runsPerCell = Number(Bun.argv[3] ?? 1)
 const armPrefixes = (Bun.argv[4] ?? "A,B,C").split(",")
@@ -58,7 +59,10 @@ const arms: Record<string, Config> = {
 }
 // See run.sh: the Zhao instructions are served from a neutral path.
 await mkdir(`${Bun.env.HOME}/.config/opencode-local`, { recursive: true })
-await Bun.write(`${Bun.env.HOME}/.config/opencode-local/zhao.md`, Bun.file(new URL("./config/zhao.md", import.meta.url)))
+await Bun.write(
+  `${Bun.env.HOME}/.config/opencode-local/zhao.md`,
+  Bun.file(new URL("./config/zhao.md", import.meta.url)),
+)
 for (const [name, config] of Object.entries(arms)) {
   await mkdir(`${scratch}/bench-config/${name}`, { recursive: true })
   await Bun.write(`${scratch}/bench-config/${name}/opencode.json`, JSON.stringify(config, null, 2))
@@ -110,7 +114,20 @@ async function runCell(arm: string, task: Task, run: number): Promise<Row> {
   const started = performance.now()
   const proc = Bun.spawn(
     // --standalone: a private server per run, so each arm's OPENCODE_CONFIG_DIR is really used (a shared service keeps the first run's config).
-    ["bun", "run", "--cwd", resolve(root, "packages/cli"), "src/index.ts", "run", "--standalone", "--format", "json", "-m", model, task.prompt],
+    [
+      "bun",
+      "run",
+      "--cwd",
+      resolve(root, "packages/cli"),
+      "src/index.ts",
+      "run",
+      "--standalone",
+      "--format",
+      "json",
+      "-m",
+      model,
+      task.prompt,
+    ],
     {
       env: { ...process.env, OPENCODE_CONFIG_DIR: `${scratch}/bench-config/${arm}`, OPENCODE_RUN_DIR: repo },
       stdout: "pipe",
@@ -126,7 +143,10 @@ async function runCell(arm: string, task: Task, run: number): Promise<Row> {
   if (timedOut) proc.kill()
   const seconds = (performance.now() - started) / 1000
 
-  const events = (await stdout).split("\n").map(parseLine).filter((e): e is Event => e !== undefined)
+  const events = (await stdout)
+    .split("\n")
+    .map(parseLine)
+    .filter((e): e is Event => e !== undefined)
   const steps = events.filter((e) => e.type === "step_finish")
   const parts = events.flatMap((e) => (e.part?.type === "tool" ? [e.part] : []))
   const codes = parts.filter((p) => p.tool === "execute").map((p) => String(p.state?.input?.code ?? ""))
@@ -138,10 +158,7 @@ async function runCell(arm: string, task: Task, run: number): Promise<Row> {
     .map((p) => String(p.state?.output ?? ""))
     .filter((o) => o.startsWith("Error"))
     .map((o) => o.slice(0, 160))
-  const maxContext = Math.max(
-    0,
-    ...steps.map((e) => (e.part?.tokens?.input ?? 0) + (e.part?.tokens?.cache?.read ?? 0)),
-  )
+  const maxContext = Math.max(0, ...steps.map((e) => (e.part?.tokens?.input ?? 0) + (e.part?.tokens?.cache?.read ?? 0)))
   const calls = parts.map((p) => ({
     tool: p.tool ?? "?",
     code: p.tool === "execute" ? String(p.state?.input?.code ?? "").slice(0, 160) : undefined,
@@ -174,6 +191,32 @@ async function runCell(arm: string, task: Task, run: number): Promise<Row> {
     calls,
   }
 }
+
+// Record the exact sampling/serving settings next to the results: oMLX's per-model settings override its
+// global sampling defaults, and opencode sends no sampling parameters of its own for oMLX models.
+const omlx = Bun.env.OPENCODE_OMLX_ORIGIN ?? "http://127.0.0.1:8000"
+const modelID = model.slice(model.indexOf("/") + 1)
+const adminModels = (await fetch(`${omlx}/admin/api/models`).then((r) => r.json())) as {
+  models: { id: string }[]
+}
+await Bun.write(
+  resolve(root, "local-ai/bench-settings.json"),
+  JSON.stringify(
+    {
+      capturedAt: new Date().toISOString(),
+      opencodeCommit: Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: root }).stdout.toString().trim(),
+      model,
+      armConfigs: arms,
+      omlxModel: adminModels.models.find((m) => m.id === modelID),
+      // Only the sampling section: the rest of global-settings includes auth and network config.
+      omlxGlobalSampling: (
+        (await fetch(`${omlx}/admin/api/global-settings`).then((r) => r.json())) as { sampling: unknown }
+      ).sampling,
+    },
+    null,
+    2,
+  ),
+)
 
 const rows: Row[] = []
 for (const arm of selectedArms) {
